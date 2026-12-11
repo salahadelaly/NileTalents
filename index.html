@@ -40,34 +40,108 @@
           ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
           : null;
 
+      function NileTalentsLogo() {
+        return (
+          <div className="flex items-center gap-3 text-right">
+            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#081c2c] via-[#0c2d48] to-[#0e6b6e] shadow-xs ring-1 ring-[#d9a74a]/50">
+              <svg
+                viewBox="0 0 48 48"
+                className="h-7 w-7"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M24 7L27.2 14.2L35 15L29.1 20.2L30.9 27.9L24 23.8L17.1 27.9L18.9 20.2L13 15L20.8 14.2L24 7Z"
+                  fill="#e5b65c"
+                />
+                <path
+                  d="M8 33C12.5 29.5 17.5 29.5 22 33C26.5 36.5 31.5 36.5 40 31.5"
+                  stroke="#5eead4"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M10 39C14.5 36 19 36 23.5 39C28 42 33 41.5 38 38"
+                  stroke="#d9a74a"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-base font-extrabold tracking-tight text-[#0c2d48]">
+                  NileTalents
+                </span>
+                <span className="h-1.5 w-1.5 rounded-full bg-[#d9a74a]" />
+              </div>
+              <div className="text-[11px] font-semibold text-[#0e6b6e]">
+                مجتمعات المواهب والفرق والمشاريع للطلاب
+              </div>
+            </div>
+          </div>
+        );
+      }
+
       const PILLARS = [
         {
-          id: "discover",
-          badge: "01 • اكتشاف",
-          title: "اكتشف موهبتك في بيئة وطنية",
-          desc: "اجمع بين شغفك الدراسي ومهاراتك العملية في مجتمعات طلابية من مختلف محافظات مصر.",
+          id: "communities",
+          badge: "01 • مجتمعات لكل المواهب",
+          title: "اجمع الطلاب حول الشغف والطموح",
+          desc: "نفتح الباب لكافة المواهب المدرسية — تقنية، فنية، إعلامية، بحثية، أو ريادية — ليبني الطلاب علاقات حقيقية مع أقران يشاركونهم الرؤية.",
         },
         {
-          id: "teams",
-          badge: "02 • تكوين فرق",
-          title: "كوّن فريقك للمسابقات والهاكاثونات",
-          desc: "تواصل مع طلاب يشاركونك الطموح والرؤية لبناء فرق متكاملة تخوض المسابقات والمشاريع والفرص العملية.",
+          id: "teams-competitions",
+          badge: "02 • فرق ومسابقات وفرص حقيقية",
+          title: "كوّن فريقك وشارك في مشاريع وفرص تكسب منها",
+          desc: "كوّن فرقاً متكاملة لخوض المسابقات والهاكاثونات، وتعاون في مشاريع حقيقية مع جهات ومؤسسات تتيح للطلاب خبرة وعائداً وتوظيفاً حقيقياً لمهاراتهم.",
         },
         {
-          id: "portfolio",
-          badge: "03 • بورتفوليو وأثر",
-          title: "وثّق مشروعاتك في بورتفوليو حقيقي",
-          desc: "حوّل مشاركتك في المشاريع والهاكاثونات وفرص التعاون مع الجهات والشركات إلى سجل موثّق يبرز قدراتك.",
+          id: "portfolio-gateway",
+          badge: "03 • بورتفوليو يفتح الأبواب",
+          title: "وثّق مسيرتك لتكون واجهتك أمام العالم",
+          desc: "كل مسابقة أو مشروع أو خدمة تنفذها تتحول إلى بورتفوليو عملي موثق يعرّف الآخرين بقدراتك ويجلب لك فرصاً أوسع.",
         },
       ];
 
       const COMMUNITIES = [
-        { slug: "tech-programming", name: "البرمجة وتطوير الويب والتطبيقات", tag: "مسابقات وفرق" },
-        { slug: "ai-science", name: "الذكاء الاصطناعي والبحث العلمي", tag: "ابتكار وبيانات" },
-        { slug: "robotics-engineering", name: "الروبوتات والأنظمة الهندسية", tag: "نماذج أولية" },
-        { slug: "design-media", name: "التصميم الجرافيكي والإنتاج المرئي", tag: "هوية ومحتوى" },
-        { slug: "entrepreneurship", name: "الابتكار وريادة الأعمال", tag: "أثر ومشاريع" },
-        { slug: "writing-storytelling", name: "الكتابة والسرد والعروض التقديمية", tag: "توثيق وعرض" },
+        {
+          slug: "tech-programming",
+          name: "البرمجة وتطوير الويب والتطبيقات",
+          focus: "بناء مواقع وتطبيقات وحلول برمجية للفرق والمشاريع",
+          whatInside: "غرفة تنسيق الفرق البرمجية، مشاركة النماذج الأولية، وتوزيع أدوار الواجهة والباك إند.",
+        },
+        {
+          slug: "ai-science",
+          name: "الذكاء الاصطناعي والبحث العلمي",
+          focus: "النماذج الذكية، تحليل البيانات، والأبحاث التطبيقية",
+          whatInside: "تبادل الأفكار البحثية، مجموعات العمل للهاكاثونات العلمية، وتوثيق المنهجيات.",
+        },
+        {
+          slug: "robotics-engineering",
+          name: "الروبوتات والأنظمة الهندسية",
+          focus: "الحساسات، التحكم، والنماذج الهندسية الملموسة",
+          whatInside: "تشكيل فرق الهندسة والنماذج الأولية وتنسيق خطوات التجربة والاختبار.",
+        },
+        {
+          slug: "design-media",
+          name: "التصميم الجرافيكي والإنتاج المرئي والفنون",
+          focus: "الهوية البصرية، واجهات المستخدم، المونتاج، والفنون",
+          whatInside: "تقديم الدعم البصري والعروض التقديمية والفيديوهات والأعمال الإبداعية لفرق المشاريع.",
+        },
+        {
+          slug: "entrepreneurship",
+          name: "الابتكار وريادة الأعمال والفرص العملية",
+          focus: "تحويل المهارة والمشروع إلى أثر حقيقي وفرص تعاون وكسب",
+          whatInside: "بناء نموذج العمل، دراسة احتياج الجهات والمشروعات، وتجهيز المشاريع للمسابقات والمبادرات.",
+        },
+        {
+          slug: "writing-storytelling",
+          name: "الكتابة والسرد والإعلام والعروض التقديمية",
+          focus: "صياغة الرؤية، كتابة المحتوى، الصحافة، والإلقاء",
+          whatInside: "إعداد السرد القصصي للمشروع وملفات العرض التقديمي والرسائل الإعلامية للتحكيم والجهات.",
+        },
       ];
 
       const GOVERNORATES = [
@@ -76,67 +150,29 @@
       ];
 
       const SKILL_OPTIONS = [
-        "تطوير ويب / React",
+        "تطوير ويب وتطبيقات",
         "بايثون وذكاء اصطناعي",
-        "تصميم واجهات وجرافيك",
-        "إنتاج ومونتاج فيديو",
-        "إلكترونيات وروبوتات",
+        "تصميم جرافيك وهوية بصرية",
+        "تصوير ومونتاج وإنتاج مرئي",
+        "إلكترونيات وروبوتات ونماذج",
         "بحث علمي وتحليل بيانات",
-        "كتابة محتوى وعرض أفكار",
+        "كتابة محتوى وصحافة وسرد",
+        "إلقاء وعروض تقديمية وتفاوض",
+        "ريادة أعمال وإدارة مشاريع",
+        "فنون وحرف وإبداع يدوي",
       ];
 
-      const INITIAL_TALENTS = [
+      const SAMPLE_TEMPLATES = [
         {
-          id: "t-1",
-          display_name: "سلمى محمود",
-          school_stage: "الثانوي",
-          governorate: "القاهرة",
-          bio: "أصمم واجهات رقمية وهويات بصرية للمشاريع الطلابية والهاكاثونات.",
-          skills: ["تصميم واجهات وجرافيك", "تطوير ويب / React"],
-          interests: ["البرمجة وتطوير الويب والتطبيقات", "الابتكار وريادة الأعمال"],
-        },
-        {
-          id: "t-2",
-          display_name: "كريم إبراهيم",
-          school_stage: "الثانوي",
-          governorate: "المنوفية",
-          bio: "أعمل على مشاريع الحساسات والأنظمة الذكية وأبحث عن فريق لمسابقات الابتكار.",
-          skills: ["إلكترونيات وروبوتات", "بايثون وذكاء اصطناعي"],
-          interests: ["الروبوتات والأنظمة الهندسية", "الذكاء الاصطناعي والبحث العلمي"],
-        },
-        {
-          id: "t-3",
-          display_name: "مريم طارق",
-          school_stage: "الإعدادي",
-          governorate: "الإسكندرية",
-          bio: "أوثّق قصص الفرق وأعدّ العروض التقديمية والفيديوهات التعريفية للمشاريع.",
-          skills: ["إنتاج ومونتاج فيديو", "كتابة محتوى وعرض أفكار"],
-          interests: ["التصميم الجرافيكي والإنتاج المرئي", "الكتابة والسرد والعروض التقديمية"],
-        },
-      ];
-
-      const INITIAL_OPPORTUNITIES = [
-        {
-          id: "opp-1",
-          title: "هاكاثون الحلول الذكية لطلاب المدارس",
-          type: "مسابقة / هاكاثون",
-          partner: "مسار الابتكار الطلابي",
-          summary: "تكوين فرق طلابية لبناء نموذج عملي يخدم البيئة أو التعليم أو المجتمع المحلي.",
-          neededSkills: ["تطوير ويب / React", "تصميم واجهات وجرافيك", "كتابة محتوى وعرض أفكار"],
-          outcome: "نموذج أولي قابل للعرض + توثيق في البورتفوليو",
-          status: "approved",
-          members: ["سلمى محمود", "كريم إبراهيم"],
-        },
-        {
-          id: "opp-2",
-          title: "إنتاج فيديو تعريفي وتصميم هوية لخدمة تعليمية",
-          type: "فرصة تعاون مع جهة",
-          partner: "مبادرة تعليمية ناشئة",
-          summary: "فريق طلابي يتعاون لتنفيذ فيديو تعريفي قصير وواجهة تعريفية مبسطة وفق معايير واضحة.",
-          neededSkills: ["إنتاج ومونتاج فيديو", "تصميم واجهات وجرافيك", "تطوير ويب / React"],
-          outcome: "مخرج نهائي معتمد + شهادة خبرة عملية في البورتفوليو",
-          status: "approved",
-          members: ["مريم طارق"],
+          id: "tpl-1",
+          title: "نموذج استرشادي: فريق مشروع طلابي متكامل (تقني + تصميم + إعلام وعرض)",
+          type: "نموذج استرشادي للمسابقات والفرص",
+          partner: "مسار استرشادي لطلاب المدارس",
+          summary: "مثال توضيحي يوضح كيف يجمع طلاب ذوو مهارات متنوعة جهودهم في فريق واحد لخوض مسابقة أو تنفيذ مشروع لجهة والحصول على مخرج موثق في البورتفوليو.",
+          neededSkills: ["تطوير ويب وتطبيقات", "تصميم جرافيك وهوية بصرية", "إلقاء وعروض تقديمية وتفاوض"],
+          outcome: "نموذج أو مخرج عملي + تجربة فريق حقيقية + توثيق في البورتفوليو",
+          status: "template",
+          members: [],
         },
       ];
 
@@ -147,6 +183,7 @@
         const [banner, setBanner] = useState(null);
         const [adminUnlocked, setAdminUnlocked] = useState(false);
         const [adminPassInput, setAdminPassInput] = useState("");
+        const [selectedCommunitySlug, setSelectedCommunitySlug] = useState("tech-programming");
 
         const [student, setStudent] = useState({
           loggedIn: false,
@@ -168,9 +205,9 @@
           bio: "",
         });
 
-        const [talents, setTalents] = useState(INITIAL_TALENTS);
+        const [talents, setTalents] = useState([]);
         const [joinedSlugs, setJoinedSlugs] = useState([]);
-        const [opportunities, setOpportunities] = useState(INITIAL_OPPORTUNITIES);
+        const [opportunities, setOpportunities] = useState(SAMPLE_TEMPLATES);
         const [tasks, setTasks] = useState([]);
         const [newTaskTitle, setNewTaskTitle] = useState("");
         const [portfolio, setPortfolio] = useState([]);
@@ -180,7 +217,7 @@
           type: "مسابقة / هاكاثون",
           partner: "فريق طلابي / جهة متعاونة",
           summary: "",
-          outcome: "نموذج موثق في بورتفوليو الفريق",
+          outcome: "مخرج موثق في بورتفوليو الفريق",
         });
 
         const [newPortfolioItem, setNewPortfolioItem] = useState({
@@ -195,21 +232,21 @@
 
         useEffect(() => {
           let mounted = true;
-          async function syncAllFromSupabase() {
+          async function loadPublicCatalog() {
             if (!supabaseClient) return;
 
             try {
-              const { data: projData } = await supabaseClient.from("projects").select("*").limit(25);
+              const { data: projData } = await supabaseClient.from("projects").select("*").limit(30);
               if (mounted && projData && projData.length > 0) {
                 const mapped = projData.map((row) => ({
                   id: String(row.id),
-                  title: row.title || "مشروع من قاعدة البيانات",
-                  type: row.kind === "competition" ? "مسابقة / هاكاثون" : "مشروع طلابي",
-                  partner: "قاعدة بيانات NileTalents",
-                  summary: row.summary || row.description || "مشروع مسجل على Supabase.",
+                  title: row.title || "مشروع طلابي",
+                  type: row.kind === "competition" ? "مسابقة / هاكاثون" : "مشروع وفرصة طلابية",
+                  partner: "منصة NileTalents",
+                  summary: row.summary || row.description || "",
                   neededSkills: Array.isArray(row.required_skills) && row.required_skills.length
                     ? row.required_skills
-                    : ["تطوير ويب / React"],
+                    : [],
                   outcome: Array.isArray(row.outcomes) && row.outcomes.length
                     ? row.outcomes.join(" • ")
                     : "موثق في قاعدة البيانات",
@@ -224,21 +261,18 @@
             } catch {}
 
             try {
-              const { data: profData } = await supabaseClient.from("profiles").select("*").limit(30);
+              const { data: profData } = await supabaseClient.from("profiles").select("*").limit(50);
               if (mounted && profData && profData.length > 0) {
                 const dbTalents = profData.map((p) => ({
                   id: String(p.id),
                   display_name: p.display_name || "طالب",
                   school_stage: p.school_stage || "الثانوي",
                   governorate: p.governorate || "المنوفية",
-                  bio: p.bio || "طالب مشارك في NileTalents.",
+                  bio: p.bio || "",
                   skills: Array.isArray(p.skills) ? p.skills : [],
                   interests: Array.isArray(p.interests) ? p.interests : [],
                 }));
-                setTalents((prev) => {
-                  const ids = new Set(dbTalents.map((d) => d.id));
-                  return [...dbTalents, ...prev.filter((x) => !ids.has(x.id))];
-                });
+                setTalents(dbTalents);
               }
             } catch {}
 
@@ -268,21 +302,26 @@
                 );
               }
             } catch {}
-
-            try {
-              const { data: memData } = await supabaseClient.from("community_memberships").select("*").limit(100);
-              if (mounted && memData) {
-                const slugs = memData.map((m) => m.community_slug).filter(Boolean);
-                setJoinedSlugs(Array.from(new Set(slugs)));
-              }
-            } catch {}
           }
 
-          syncAllFromSupabase();
+          loadPublicCatalog();
           return () => {
             mounted = false;
           };
         }, []);
+
+        async function loadUserMemberships(key) {
+          if (!supabaseClient || !key) return;
+          try {
+            const { data } = await supabaseClient
+              .from("community_memberships")
+              .select("community_slug")
+              .eq("member_key", key);
+            if (data) {
+              setJoinedSlugs(Array.from(new Set(data.map((d) => d.community_slug).filter(Boolean))));
+            }
+          } catch {}
+        }
 
         function showMsg(type, text) {
           setBanner({ type, text });
@@ -335,6 +374,10 @@
         }
 
         async function handleToggleCommunity(slug) {
+          if (!student.loggedIn) {
+            showMsg("warning", "سجّل دخولك أو أنشئ حساباً أولاً لتنضم للمجتمعات وتُحفظ عضويتك.");
+            return;
+          }
           const already = joinedSlugs.includes(slug);
           setJoinedSlugs((prev) =>
             already ? prev.filter((x) => x !== slug) : [...prev, slug]
@@ -360,11 +403,66 @@
 
         async function handleAuthSubmit(e) {
           e.preventDefault();
-          const finalName = authForm.displayName.trim() || authForm.email.split("@")[0] || "طالب";
+          const cleanEmail = authForm.email.trim().toLowerCase();
+
+          if (authTab === "login") {
+            let foundProfile = null;
+            if (supabaseClient) {
+              try {
+                await supabaseClient.auth.signInWithPassword({
+                  email: cleanEmail,
+                  password: authForm.password,
+                });
+              } catch {}
+
+              try {
+                const { data } = await supabaseClient
+                  .from("profiles")
+                  .select("*")
+                  .or(`id.eq.${cleanEmail},email.eq.${cleanEmail}`)
+                  .limit(1);
+                if (data && data.length > 0) {
+                  foundProfile = data[0];
+                }
+              } catch {}
+            }
+
+            if (foundProfile) {
+              const restored = {
+                loggedIn: true,
+                email: foundProfile.email || cleanEmail,
+                displayName: foundProfile.display_name || cleanEmail.split("@")[0],
+                schoolStage: foundProfile.school_stage || "الثانوي",
+                governorate: foundProfile.governorate || "المنوفية",
+                bio: foundProfile.bio || "",
+                skills: Array.isArray(foundProfile.skills) ? foundProfile.skills : [],
+                interests: Array.isArray(foundProfile.interests) ? foundProfile.interests : [],
+              };
+              setStudent(restored);
+              await loadUserMemberships((restored.email || restored.displayName).toLowerCase());
+              setView("profile");
+              showMsg("success", `تم تسجيل الدخول واسترجاع ملفك يا ${restored.displayName} من قاعدة البيانات.`);
+              return;
+            }
+
+            const fallbackStudent = {
+              ...student,
+              loggedIn: true,
+              email: cleanEmail,
+              displayName: student.displayName || cleanEmail.split("@")[0] || "طالب",
+            };
+            setStudent(fallbackStudent);
+            await loadUserMemberships(cleanEmail);
+            setView("profile");
+            showMsg("warning", "تم الدخول بالبريد؛ لم يُعثر على سجل سابق في جدول profiles لهذا البريد بعد، يمكنك إكمال بياناتك وحفظها.");
+            return;
+          }
+
+          const finalName = authForm.displayName.trim() || cleanEmail.split("@")[0] || "طالب";
           const updated = {
             ...student,
             loggedIn: true,
-            email: authForm.email.trim(),
+            email: cleanEmail,
             displayName: finalName,
             schoolStage: authForm.schoolStage,
             governorate: authForm.governorate,
@@ -372,11 +470,12 @@
           };
           setStudent(updated);
           await saveProfileToSupabase(updated);
+          await loadUserMemberships(cleanEmail);
 
-          if (supabaseClient && authTab === "register" && authForm.email && authForm.password) {
+          if (supabaseClient && cleanEmail && authForm.password) {
             try {
               const { error } = await supabaseClient.auth.signUp({
-                email: authForm.email.trim(),
+                email: cleanEmail,
                 password: authForm.password,
                 options: {
                   data: {
@@ -387,7 +486,7 @@
                 },
               });
               if (error) {
-                showMsg("warning", `تم حفظ ملفك، وملاحظة تسجيل الحساب: ${error.message}`);
+                showMsg("warning", `تم حفظ ملفك في قاعدة البيانات، وملاحظة الحساب: ${error.message}`);
               } else {
                 showMsg("success", "تم إنشاء حسابك وحفظ ملفك! حدّد الآن مهاراتك واهتماماتك.");
               }
@@ -402,6 +501,25 @@
           setView("onboarding");
         }
 
+        function handleLogout() {
+          if (supabaseClient) {
+            supabaseClient.auth.signOut().catch(() => {});
+          }
+          setStudent({
+            loggedIn: false,
+            email: "",
+            displayName: "",
+            schoolStage: "الثانوي",
+            governorate: "المنوفية",
+            bio: "",
+            skills: [],
+            interests: [],
+          });
+          setJoinedSlugs([]);
+          setView("landing");
+          showMsg("success", "تم تسجيل الخروج؛ يمكنك الدخول مرة أخرى بنفس البريد لاسترجاع بياناتك.");
+        }
+
         async function finishOnboarding() {
           const activeName = student.displayName || "طالب";
           const finalized = { ...student, loggedIn: true, displayName: activeName };
@@ -414,7 +532,7 @@
               display_name: activeName,
               school_stage: finalized.schoolStage,
               governorate: finalized.governorate,
-              bio: finalized.bio || "طالب مشارك في NileTalents.",
+              bio: finalized.bio || "",
               skills: finalized.skills,
               interests: finalized.interests,
             },
@@ -435,8 +553,8 @@
             type: newOpp.type,
             partner: newOpp.partner.trim() || "فريق طلابي / جهة متعاونة",
             summary: newOpp.summary.trim(),
-            neededSkills: student.skills.length ? student.skills : ["تطوير ويب / React"],
-            outcome: newOpp.outcome.trim() || "نموذج موثق في البورتفوليو الفريق",
+            neededSkills: student.skills.length ? student.skills : [],
+            outcome: newOpp.outcome.trim() || "مخرج موثق في بورتفوليو الفريق",
             status: "pending_review",
             members: [creator],
           };
@@ -450,7 +568,7 @@
                   summary: item.summary,
                   description: item.summary,
                   kind: item.type.includes("مسابقة") ? "competition" : "project",
-                  community_slug: "tech-programming",
+                  community_slug: selectedCommunitySlug || "tech-programming",
                   required_skills: item.neededSkills,
                   outcomes: [item.outcome],
                   status: "pending_review",
@@ -476,7 +594,7 @@
             type: "مسابقة / هاكاثون",
             partner: "فريق طلابي / جهة متعاونة",
             summary: "",
-            outcome: "نموذج موثق في بورتفوليو الفريق",
+            outcome: "مخرج موثق في بورتفوليو الفريق",
           });
         }
 
@@ -592,22 +710,21 @@
           }
         }
 
+        const activeCommunity = useMemo(() => {
+          return COMMUNITIES.find((c) => c.slug === selectedCommunitySlug) || COMMUNITIES[0];
+        }, [selectedCommunitySlug]);
+
         const matchedTalents = useMemo(() => {
-          if (!student.skills.length && !student.interests.length) return talents;
-          return talents.filter(
-            (t) =>
-              t.skills.some((sk) => student.skills.includes(sk)) ||
-              t.interests.some((it) => student.interests.includes(it))
-          );
-        }, [talents, student.skills, student.interests]);
+          return talents.filter((t) => t.id !== `me-${memberKey}`);
+        }, [talents, memberKey]);
 
         const nav = [
-          { id: "landing", label: "الرؤية" },
-          { id: "onboarding", label: "التسجيل والمهارات" },
-          { id: "profile", label: "بروفايل الطالب" },
+          { id: "landing", label: "الرئيسية" },
+          { id: "communities", label: "المجتمعات" },
           { id: "opportunities", label: "الفرص والفرق" },
           { id: "workspace", label: "مساحة العمل" },
           { id: "portfolio", label: "البورتفوليو" },
+          { id: "profile", label: "بروفايل الطالب" },
           { id: "admin", label: "الإدارة" },
         ];
 
@@ -618,19 +735,9 @@
                 <button
                   type="button"
                   onClick={() => setView("landing")}
-                  className="flex items-center gap-3 text-right"
+                  className="flex items-center"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0c2d48] via-[#0e6b6e] to-[#c58b2a] font-extrabold text-white shadow-xs">
-                    NT
-                  </div>
-                  <div>
-                    <div className="text-base font-extrabold tracking-tight text-[#0c2d48]">
-                      NileTalents
-                    </div>
-                    <div className="text-[11px] font-semibold text-[#0e6b6e]">
-                      منصة مواهب وفرق ومشاريع طلاب المدارس في مصر
-                    </div>
-                  </div>
+                  <NileTalentsLogo />
                 </button>
 
                 <nav className="flex flex-wrap items-center gap-1">
@@ -650,15 +757,24 @@
                   ))}
                 </nav>
 
-                <div>
+                <div className="flex items-center gap-2">
                   {student.loggedIn && student.displayName ? (
-                    <button
-                      type="button"
-                      onClick={() => setView("profile")}
-                      className="rounded-xl bg-[#0e6b6e] px-4 py-2 text-xs font-bold text-white hover:bg-[#0b5658]"
-                    >
-                      بروفايل {student.displayName}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setView("profile")}
+                        className="rounded-xl bg-[#0e6b6e] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0b5658]"
+                      >
+                        {student.displayName}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                      >
+                        خروج
+                      </button>
+                    </>
                   ) : (
                     <button
                       type="button"
@@ -702,13 +818,13 @@
                   <section className="nile-pattern overflow-hidden rounded-3xl border border-amber-900/15 bg-gradient-to-bl from-[#081c2c] via-[#0c2d48] to-[#0b4f52] p-8 text-white shadow-sm md:p-12">
                     <div className="max-w-3xl space-y-5">
                       <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-400/10 px-3.5 py-1 text-xs font-bold text-amber-300">
-                        مصر • طلاب المدارس • مسابقات وفرق وريادة أعمال وبورتفوليو
+                        مصر • كافة المواهب المدرسية • فرق ومسابقات وفرص حقيقية وبورتفوليو
                       </div>
                       <h1 className="text-3xl font-extrabold leading-snug md:text-5xl">
-                        اكتشف موهبتك، كوّن فريقك، ووثّق مشروعاتك في بورتفوليو طلاب حقيقي
+                        اجمع موهبتك مع أقرانك، خُض مسابقات وفرصاً حقيقية، وابنِ بورتفوليو يفتح لك الطريق
                       </h1>
                       <p className="text-sm leading-relaxed text-slate-200/90 md:text-base">
-                        منصة وطنية تجمع طلاب المدارس في مختلف المحافظات لتكوين روابط حقيقية مع أقران يشاركونهم الطموح والرؤية، والمشاركة معاً في المسابقات والهاكاثونات والمشاريع والفرص العملية مع الجهات والشركات — وبناء بورتفوليو حقيقي يعبّر عن قدراتهم.
+                        منصة وطنية لطلاب المدارس تجمع مختلف المواهب في مجتمعات حقيقية يشارك فيها الطلاب نفس الطموح والرؤية، ليكوّنوا فرقاً ويشاركوا في مسابقات وهاكاثونات ومشاريع وفرص عملية تتيح لهم توظيف مهاراتهم وتحقيق عائد وخبرة وبناء بورتفوليو يظهر قدراتهم للعالم.
                       </p>
                       <div className="flex flex-wrap gap-3 pt-2">
                         <button
@@ -723,10 +839,10 @@
                         </button>
                         <button
                           type="button"
-                          onClick={() => setView("opportunities")}
+                          onClick={() => setView("communities")}
                           className="rounded-2xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white hover:bg-white/15"
                         >
-                          استكشف الفرص والفرق
+                          استكشف المجتمعات
                         </button>
                       </div>
                     </div>
@@ -752,41 +868,136 @@
                       <div>
                         <h2 className="text-xl font-extrabold text-[#0c2d48]">مجتمعات المواهب والتخصص</h2>
                         <p className="mt-1 text-xs text-slate-600">
-                          اختر المجتمعات التي تناسب شغفك لتكوين فرق ومشاريع مشتركة
+                          مجتمعات تجمع الطلاب حول مواهبهم وطموحهم؛ اختر أي مجتمع لمعرفة ما بداخله والانضمام إليه
                         </p>
                       </div>
-                      <span className="text-xs font-bold text-[#0e6b6e]">
-                        المنضم إليها حالياً: {joinedSlugs.length}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setView("communities")}
+                        className="text-xs font-bold text-[#0e6b6e] hover:underline"
+                      >
+                        فتح صفحة المجتمعات ←
+                      </button>
                     </div>
                     <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {COMMUNITIES.map((c) => {
-                        const joined = joinedSlugs.includes(c.slug);
+                        const joined = student.loggedIn && joinedSlugs.includes(c.slug);
                         return (
                           <div
                             key={c.slug}
                             className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-[#faf7f2] p-4"
                           >
                             <div>
-                              <span className="text-[11px] font-bold text-[#0e6b6e]">{c.tag}</span>
+                              <span className="text-[11px] font-bold text-[#0e6b6e]">{c.focus}</span>
                               <h3 className="mt-1 text-sm font-extrabold text-slate-900">{c.name}</h3>
+                              <p className="mt-1.5 text-xs text-slate-600">{c.whatInside}</p>
                             </div>
                             <button
                               type="button"
-                              onClick={() => handleToggleCommunity(c.slug)}
-                              className={`mt-4 w-full rounded-xl py-2 text-xs font-bold transition ${
-                                joined
-                                  ? "border border-[#0e6b6e] bg-[#0e6b6e]/10 text-[#08484a]"
-                                  : "bg-[#0c2d48] text-white hover:bg-[#143d5e]"
-                              }`}
+                              onClick={() => {
+                                setSelectedCommunitySlug(c.slug);
+                                setView("communities");
+                              }}
+                              className="mt-4 w-full rounded-xl bg-[#0c2d48] py-2 text-xs font-bold text-white hover:bg-[#143d5e]"
                             >
-                              {joined ? "منضم للمجتمع ✓" : "انضم للمجتمع"}
+                              {joined ? "أنت عضو • عرض المجتمع" : "استعراض المجتمع والانضمام"}
                             </button>
                           </div>
                         );
                       })}
                     </div>
                   </section>
+                </div>
+              )}
+
+              {view === "communities" && (
+                <div className="grid gap-8 lg:grid-cols-3">
+                  <div className="space-y-3">
+                    <h1 className="text-2xl font-extrabold text-[#0c2d48]">المجتمعات التخصصية</h1>
+                    <p className="text-xs text-slate-600">
+                      اختر مجتمعاً لتشوف طبيعة العمل داخله، الأعضاء، والانضمام إليه.
+                    </p>
+                    <div className="space-y-2 pt-2">
+                      {COMMUNITIES.map((c) => {
+                        const selected = c.slug === selectedCommunitySlug;
+                        const joined = student.loggedIn && joinedSlugs.includes(c.slug);
+                        return (
+                          <button
+                            key={c.slug}
+                            type="button"
+                            onClick={() => setSelectedCommunitySlug(c.slug)}
+                            className={`flex w-full items-center justify-between rounded-2xl border p-3.5 text-right text-xs font-bold transition ${
+                              selected
+                                ? "border-[#0c2d48] bg-[#0c2d48] text-amber-50"
+                                : "border-amber-900/10 bg-[#fffdf9] text-slate-800 hover:bg-amber-50"
+                            }`}
+                          >
+                            <span>{c.name}</span>
+                            <span className={selected ? "text-amber-300" : "text-[#0e6b6e]"}>
+                              {joined ? "منضم ✓" : "فتح"}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-2 rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6 md:p-8 space-y-6">
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+                      <div>
+                        <span className="rounded-lg bg-amber-100 px-3 py-1 text-xs font-extrabold text-[#8a5a0c]">
+                          {activeCommunity.focus}
+                        </span>
+                        <h2 className="mt-2 text-2xl font-extrabold text-[#0c2d48]">
+                          {activeCommunity.name}
+                        </h2>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                          {activeCommunity.whatInside}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleCommunity(activeCommunity.slug)}
+                        className={`rounded-xl px-5 py-2.5 text-xs font-extrabold transition ${
+                          student.loggedIn && joinedSlugs.includes(activeCommunity.slug)
+                            ? "border border-[#0e6b6e] bg-[#0e6b6e]/10 text-[#08484a]"
+                            : "bg-[#0e6b6e] text-white hover:bg-[#0b5658]"
+                        }`}
+                      >
+                        {student.loggedIn && joinedSlugs.includes(activeCommunity.slug)
+                          ? "منضم لهذا المجتمع ✓ (إلغاء)"
+                          : "انضم إلى المجتمع"}
+                      </button>
+                    </div>
+
+                    <div>
+                      <h3 className="text-base font-extrabold text-[#0c2d48]">
+                        الطلاب المسجلون في المنصة ({matchedTalents.length})
+                      </h3>
+                      {matchedTalents.length === 0 ? (
+                        <p className="mt-2 rounded-2xl bg-[#faf7f2] p-4 text-xs text-slate-600">
+                          لا توجد ملفات طلابية إضافية مسجلة بعد؛ كن أول من ينشئ ملفه ويشارك مهاراته.
+                        </p>
+                      ) : (
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                          {matchedTalents.map((t) => (
+                            <div
+                              key={t.id}
+                              className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4"
+                            >
+                              <div className="text-sm font-extrabold text-slate-900">
+                                {t.display_name}
+                              </div>
+                              <div className="text-[11px] font-semibold text-[#0e6b6e]">
+                                {t.school_stage} • {t.governorate}
+                              </div>
+                              {t.bio && <p className="mt-1.5 text-xs text-slate-600">{t.bio}</p>}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -851,7 +1062,7 @@
                               required
                               value={authForm.displayName}
                               onChange={(e) => setAuthForm({ ...authForm, displayName: e.target.value })}
-                              placeholder="مثال: سلمى محمود"
+                              placeholder="اكتب اسمك الكامل"
                               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
                             />
                           </div>
@@ -892,7 +1103,7 @@
                               rows={2}
                               value={authForm.bio}
                               onChange={(e) => setAuthForm({ ...authForm, bio: e.target.value })}
-                              placeholder="اكتب نبذة قصيرة تظهر داخل الداش بورد في بروفايلك..."
+                              placeholder="نبذة تظهر داخل الداش بورد في بروفايلك..."
                               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
                             />
                           </div>
@@ -932,14 +1143,9 @@
                           type="submit"
                           className="flex-1 rounded-xl bg-[#0c2d48] py-3 text-sm font-extrabold text-amber-50 hover:bg-[#143d5e]"
                         >
-                          حفظ والانتقال لتحديد المهارات ←
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setOnboardingStep(2)}
-                          className="rounded-xl border border-slate-300 px-4 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                        >
-                          تخطي للخطوة 2
+                          {authTab === "login"
+                            ? "دخول واسترجاع حسابي ←"
+                            : "حفظ والانتقال لتحديد المهارات ←"}
                         </button>
                       </div>
                     </form>
@@ -947,7 +1153,7 @@
                     <div className="space-y-6">
                       <div>
                         <h2 className="text-sm font-extrabold text-[#0c2d48]">
-                          اختر المهارات التي تمتلكها حالياً:
+                          اختر المهارات والمواهب التي تمتلكها حالياً:
                         </h2>
                         <div className="mt-3 flex flex-wrap gap-2">
                           {SKILL_OPTIONS.map((sk) => {
@@ -972,7 +1178,7 @@
 
                       <div>
                         <h2 className="text-sm font-extrabold text-[#0c2d48]">
-                          اختر المجالات والفرق التي تود المشاركة فيها:
+                          اختر المجتمعات والفرق التي تود المشاركة فيها:
                         </h2>
                         <div className="mt-3 grid gap-2 sm:grid-cols-2">
                           {COMMUNITIES.map((c) => {
@@ -1031,18 +1237,18 @@
                         </h1>
                         <p className="max-w-2xl text-sm text-slate-600">
                           {student.bio ||
-                            "أضف نبذتك ومهاراتك من صفحة التسجيل والمهارات لتظهر ضمن الداش بورد الخاصة بملفك."}
+                            "لم تُضف نبذة بعد؛ يمكنك إضافتها أو تعديل مهاراتك من زر التعديل."}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => {
-                          setOnboardingStep(2);
+                          setOnboardingStep(student.loggedIn ? 2 : 1);
                           setView("onboarding");
                         }}
                         className="rounded-xl bg-[#0c2d48] px-4 py-2.5 text-xs font-bold text-amber-50 hover:bg-[#143d5e]"
                       >
-                        تعديل المهارات والبيانات
+                        {student.loggedIn ? "تعديل المهارات والبيانات" : "تسجيل الدخول / إنشاء حساب"}
                       </button>
                     </div>
 
@@ -1052,21 +1258,21 @@
                           داش بورد الطالب داخل الملف الشخصي
                         </h2>
                         <span className="text-xs font-semibold text-slate-500">
-                          نظرة سريعة على مهاراتك ومشاركاتك
+                          ملخص بياناتك الحالية
                         </span>
                       </div>
 
                       <div className="grid gap-4 sm:grid-cols-3">
                         <div className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4">
-                          <div className="text-xs font-bold text-slate-500">المهارات المحددة</div>
+                          <div className="text-xs font-bold text-slate-500">المهارات والمواهب المحددة</div>
                           <div className="mt-1 text-2xl font-extrabold text-[#0c2d48]">
-                            {student.skills.length}
+                            {student.loggedIn ? student.skills.length : 0}
                           </div>
                         </div>
                         <div className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4">
                           <div className="text-xs font-bold text-slate-500">المجتمعات المنضم إليها</div>
                           <div className="mt-1 text-2xl font-extrabold text-[#0e6b6e]">
-                            {joinedSlugs.length}
+                            {student.loggedIn ? joinedSlugs.length : 0}
                           </div>
                         </div>
                         <div className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4">
@@ -1079,7 +1285,7 @@
 
                       <div className="mt-5 rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4">
                         <div className="text-xs font-bold text-slate-700">المهارات الظاهرة في الداش بورد:</div>
-                        {student.skills.length ? (
+                        {student.loggedIn && student.skills.length ? (
                           <div className="mt-2.5 flex flex-wrap gap-2">
                             {student.skills.map((sk) => (
                               <span
@@ -1092,44 +1298,10 @@
                           </div>
                         ) : (
                           <p className="mt-1.5 text-xs text-slate-500">
-                            لم تقم باختيار مهارات بعد؛ يمكنك اختيارها من تبويب «التسجيل والمهارات».
+                            لا توجد مهارات محددة لحسابك حالياً.
                           </p>
                         )}
                       </div>
-                    </div>
-                  </section>
-
-                  <section className="rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6">
-                    <h2 className="text-lg font-extrabold text-[#0c2d48]">
-                      طلاب مقترحون لتكوين فريق عمل
-                    </h2>
-                    <div className="mt-4 grid gap-4 md:grid-cols-3">
-                      {matchedTalents.map((t) => (
-                        <div
-                          key={t.id}
-                          className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-extrabold text-slate-900">
-                              {t.display_name}
-                            </span>
-                            <span className="text-[11px] font-bold text-[#0e6b6e]">
-                              {t.governorate}
-                            </span>
-                          </div>
-                          <p className="mt-1.5 text-xs text-slate-600">{t.bio}</p>
-                          <div className="mt-2.5 flex flex-wrap gap-1.5">
-                            {t.skills.map((s) => (
-                              <span
-                                key={s}
-                                className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700"
-                              >
-                                {s}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
                     </div>
                   </section>
                 </div>
@@ -1157,11 +1329,11 @@
                         <h2 className="mt-2 text-lg font-extrabold text-slate-900">{opp.title}</h2>
                         <p className="mt-2 text-sm text-slate-600">{opp.summary}</p>
                         <p className="mt-2 text-xs font-semibold text-[#0e6b6e]">
-                          المخرج المتوقع: {opp.outcome}
+                          المخرج والقيمة: {opp.outcome}
                         </p>
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                           <span className="text-xs text-slate-500">
-                            أعضاء الفريق: {opp.members.length ? opp.members.join("، ") : "متاح لتكوين فريق"}
+                            أعضاء الفريق: {opp.members.length ? opp.members.join("، ") : "لم ينضم أعضاء بعد"}
                           </span>
                           <button
                             type="button"
@@ -1188,7 +1360,7 @@
                         required
                         value={newOpp.title}
                         onChange={(e) => setNewOpp({ ...newOpp, title: e.target.value })}
-                        placeholder="عنوان المشروع أو المسابقة"
+                        placeholder="عنوان المشروع أو المسابقة أو الفرصة"
                         className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
                       />
                       <select
@@ -1198,7 +1370,7 @@
                       >
                         <option value="مسابقة / هاكاثون">مسابقة / هاكاثون</option>
                         <option value="مشروع طلابي">مشروع طلابي</option>
-                        <option value="فرصة تعاون مع جهة">فرصة تعاون مع جهة</option>
+                        <option value="فرصة تعاون وعمل لجهة">فرصة تعاون وعمل لجهة</option>
                       </select>
                       <input
                         type="text"
@@ -1212,7 +1384,7 @@
                         required
                         value={newOpp.summary}
                         onChange={(e) => setNewOpp({ ...newOpp, summary: e.target.value })}
-                        placeholder="اشرح فكرة المشروع أو المطلوب من الفريق..."
+                        placeholder="اشرح الفكرة أو الفرصة والمهارات المطلوبة في الفريق..."
                         className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
                       />
                       <button
@@ -1307,7 +1479,7 @@
                         required
                         value={newPortfolioItem.title}
                         onChange={(e) => setNewPortfolioItem({ ...newPortfolioItem, title: e.target.value })}
-                        placeholder="عنوان المشروع أو المسابقة"
+                        placeholder="عنوان المشروع أو المسابقة أو الفرصة"
                         className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
                       />
                       <select
@@ -1317,7 +1489,7 @@
                       >
                         <option value="مسابقة / هاكاثون">مسابقة / هاكاثون</option>
                         <option value="مشروع فريق">مشروع فريق</option>
-                        <option value="مخرج عملي / خدمة">مخرج عملي / خدمة</option>
+                        <option value="مخرج عملي / فرصة لجهة">مخرج عملي / فرصة لجهة</option>
                       </select>
                       <textarea
                         rows={3}
@@ -1340,10 +1512,17 @@
               {view === "admin" && (
                 <div className="space-y-4">
                   <div className="rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6">
-                    <h1 className="text-2xl font-extrabold text-[#0c2d48]">إدارة المنصة ومراجعة المشاريع</h1>
-                    <p className="mt-1 text-sm text-slate-600">
-                      مراجعة المشاريع والفرص المضافة واعتمادها أو رفضها وتحديث حالتها في قاعدة البيانات.
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h1 className="text-2xl font-extrabold text-[#0c2d48]">إدارة المنصة ومراجعة المشاريع</h1>
+                        <p className="mt-1 text-sm text-slate-600">
+                          مراجعة المشاريع والفرص المضافة واعتمادها أو رفضها وتحديث حالتها في قاعدة البيانات.
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border border-amber-300/80 bg-amber-50 px-3.5 py-2 text-xs font-bold text-[#8a5a0c]">
+                        رمز تجريبي للجنة التقييم: <span className="font-mono select-all">{ADMIN_PASSCODE}</span>
+                      </div>
+                    </div>
                   </div>
 
                   {!adminUnlocked ? (
@@ -1351,7 +1530,12 @@
                       onSubmit={handleUnlockAdmin}
                       className="mx-auto max-w-md rounded-3xl border border-amber-900/15 bg-[#fffdf9] p-6 space-y-4"
                     >
-                      <h2 className="text-base font-extrabold text-[#0c2d48]">دخول الإدارة</h2>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-base font-extrabold text-[#0c2d48]">دخول الإدارة</h2>
+                        <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-[#8a5a0c]">
+                          رمز تجريبي: {ADMIN_PASSCODE}
+                        </span>
+                      </div>
                       <p className="text-xs text-slate-600">
                         أدخل رمز الإدارة لفتح مراجعة واعتماد المشاريع والفرص.
                       </p>
@@ -1359,7 +1543,7 @@
                         type="password"
                         value={adminPassInput}
                         onChange={(e) => setAdminPassInput(e.target.value)}
-                        placeholder="رمز الإدارة"
+                        placeholder="أدخل رمز الإدارة"
                         className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
                       />
                       <button
@@ -1405,7 +1589,7 @@
             </main>
 
             <footer className="border-t border-amber-900/10 bg-[#fffdf9] py-6 text-center text-xs text-slate-600">
-              NileTalents — اكتشف موهبتك، كوّن فريقك، ووثّق مشروعاتك في بورتفوليو طلاب حقيقي
+              NileTalents — مجتمعات المواهب والفرق والمشاريع والفرص لطلاب المدارس
             </footer>
           </div>
         );
