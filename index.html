@@ -35,6 +35,13 @@
       const SUPABASE_ANON_KEY = "sb_publishable__MmB5ddp_1ptilJwYMYEjw_oXNCawU2";
       const ADMIN_PASSCODE = "NILE-ADMIN-2026";
 
+      const UUID_REGEX =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+      function isValidUuid(value) {
+        return UUID_REGEX.test(String(value || "").trim());
+      }
+
       const supabaseClient =
         window.supabase && window.supabase.createClient
           ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -164,7 +171,7 @@
 
       const SAMPLE_TEMPLATES = [
         {
-          id: "tpl-1",
+          id: "tpl-local-sample",
           title: "نموذج استرشادي: فريق مشروع طلابي متكامل (تقني + تصميم + إعلام وعرض)",
           type: "نموذج استرشادي للمسابقات والفرص",
           partner: "مسار استرشادي لطلاب المدارس",
@@ -328,21 +335,54 @@
         }
 
         async function saveProfileToSupabase(profileObj) {
-          if (!supabaseClient) return;
+          if (!supabaseClient) return null;
           const idKey = (profileObj.email || profileObj.displayName || "student").trim().toLowerCase();
           try {
-            await supabaseClient.from("profiles").upsert({
-              id: idKey,
-              email: profileObj.email || "",
-              display_name: profileObj.displayName || "طالب",
-              school_stage: profileObj.schoolStage || "الثانوي",
-              governorate: profileObj.governorate || "المنوفية",
-              bio: profileObj.bio || "",
-              skills: profileObj.skills || [],
-              interests: profileObj.interests || [],
-              updated_at: new Date().toISOString(),
-            });
-          } catch {}
+            const { data, error } = await supabaseClient
+              .from("profiles")
+              .upsert({
+                id: idKey,
+                email: (profileObj.email || "").trim().toLowerCase(),
+                display_name: profileObj.displayName || "طالب",
+                school_stage: profileObj.schoolStage || "الثانوي",
+                governorate: profileObj.governorate || "المنوفية",
+                bio: profileObj.bio || "",
+                skills: profileObj.skills || [],
+                interests: profileObj.interests || [],
+                updated_at: new Date().toISOString(),
+              })
+              .select()
+              .single();
+            if (error) return { error };
+            return { data };
+          } catch (err) {
+            return { error: err };
+          }
+        }
+
+        async function findProfileByEmail(cleanEmail) {
+          if (!supabaseClient || !cleanEmail) return { profile: null, error: null };
+          try {
+            const byId = await supabaseClient
+              .from("profiles")
+              .select("*")
+              .eq("id", cleanEmail)
+              .limit(1);
+            if (byId.error) return { profile: null, error: byId.error };
+            if (byId.data && byId.data.length > 0) return { profile: byId.data[0], error: null };
+
+            const byEmail = await supabaseClient
+              .from("profiles")
+              .select("*")
+              .ilike("email", cleanEmail)
+              .limit(1);
+            if (byEmail.error) return { profile: null, error: byEmail.error };
+            if (byEmail.data && byEmail.data.length > 0) return { profile: byEmail.data[0], error: null };
+
+            return { profile: null, error: null };
+          } catch (err) {
+            return { profile: null, error: err };
+          }
         }
 
         function toggleSkill(skill) {
@@ -406,55 +446,54 @@
           const cleanEmail = authForm.email.trim().toLowerCase();
 
           if (authTab === "login") {
-            let foundProfile = null;
-            if (supabaseClient) {
-              try {
-                await supabaseClient.auth.signInWithPassword({
-                  email: cleanEmail,
-                  password: authForm.password,
-                });
-              } catch {}
-
-              try {
-                const { data } = await supabaseClient
-                  .from("profiles")
-                  .select("*")
-                  .or(`id.eq.${cleanEmail},email.eq.${cleanEmail}`)
-                  .limit(1);
-                if (data && data.length > 0) {
-                  foundProfile = data[0];
-                }
-              } catch {}
-            }
-
-            if (foundProfile) {
-              const restored = {
-                loggedIn: true,
-                email: foundProfile.email || cleanEmail,
-                displayName: foundProfile.display_name || cleanEmail.split("@")[0],
-                schoolStage: foundProfile.school_stage || "الثانوي",
-                governorate: foundProfile.governorate || "المنوفية",
-                bio: foundProfile.bio || "",
-                skills: Array.isArray(foundProfile.skills) ? foundProfile.skills : [],
-                interests: Array.isArray(foundProfile.interests) ? foundProfile.interests : [],
-              };
-              setStudent(restored);
-              await loadUserMemberships((restored.email || restored.displayName).toLowerCase());
-              setView("profile");
-              showMsg("success", `تم تسجيل الدخول واسترجاع ملفك يا ${restored.displayName} من قاعدة البيانات.`);
+            if (!supabaseClient) {
+              showMsg("warning", "تعذر الاتصال بقاعدة البيانات لاسترجاع الحساب.");
               return;
             }
 
-            const fallbackStudent = {
-              ...student,
+            let authUserEmail = null;
+            try {
+              const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
+                email: cleanEmail,
+                password: authForm.password,
+              });
+              if (!authError && authData?.user?.email) {
+                authUserEmail = authData.user.email.trim().toLowerCase();
+              }
+            } catch {}
+
+            const { profile: foundProfile, error: profileError } = await findProfileByEmail(
+              authUserEmail || cleanEmail
+            );
+
+            if (profileError) {
+              showMsg("warning", `تعذر الوصول إلى جدول profiles: ${profileError.message}`);
+              return;
+            }
+
+            if (!foundProfile) {
+              setStudent((prev) => ({ ...prev, loggedIn: false }));
+              showMsg(
+                "warning",
+                "لم يتم العثور على هذا البريد في جدول profiles. تأكد من كتابة البريد الصحيح أو اختر «حساب طالب جديد» لإنشاء ملفك."
+              );
+              return;
+            }
+
+            const restored = {
               loggedIn: true,
-              email: cleanEmail,
-              displayName: student.displayName || cleanEmail.split("@")[0] || "طالب",
+              email: (foundProfile.email || cleanEmail).trim().toLowerCase(),
+              displayName: foundProfile.display_name || cleanEmail.split("@")[0],
+              schoolStage: foundProfile.school_stage || "الثانوي",
+              governorate: foundProfile.governorate || "المنوفية",
+              bio: foundProfile.bio || "",
+              skills: Array.isArray(foundProfile.skills) ? foundProfile.skills : [],
+              interests: Array.isArray(foundProfile.interests) ? foundProfile.interests : [],
             };
-            setStudent(fallbackStudent);
-            await loadUserMemberships(cleanEmail);
+            setStudent(restored);
+            await loadUserMemberships((restored.email || restored.displayName).toLowerCase());
             setView("profile");
-            showMsg("warning", "تم الدخول بالبريد؛ لم يُعثر على سجل سابق في جدول profiles لهذا البريد بعد، يمكنك إكمال بياناتك وحفظها.");
+            showMsg("success", `تم تسجيل الدخول واسترجاع ملفك يا ${restored.displayName} من جدول profiles.`);
             return;
           }
 
@@ -468,8 +507,15 @@
             governorate: authForm.governorate,
             bio: authForm.bio.trim(),
           };
+
+          const savedResult = await saveProfileToSupabase(updated);
+          if (savedResult?.error) {
+            setStudent((prev) => ({ ...prev, loggedIn: false }));
+            showMsg("warning", `تعذر حفظ الملف في جدول profiles: ${savedResult.error.message}`);
+            return;
+          }
+
           setStudent(updated);
-          await saveProfileToSupabase(updated);
           await loadUserMemberships(cleanEmail);
 
           if (supabaseClient && cleanEmail && authForm.password) {
@@ -486,15 +532,15 @@
                 },
               });
               if (error) {
-                showMsg("warning", `تم حفظ ملفك في قاعدة البيانات، وملاحظة الحساب: ${error.message}`);
+                showMsg("warning", `تم حفظ ملفك في profiles، وملاحظة الحساب: ${error.message}`);
               } else {
-                showMsg("success", "تم إنشاء حسابك وحفظ ملفك! حدّد الآن مهاراتك واهتماماتك.");
+                showMsg("success", "تم إنشاء حسابك وحفظ ملفك في profiles! حدّد الآن مهاراتك واهتماماتك.");
               }
             } catch {
-              showMsg("success", "تم حفظ ملفك؛ حدّد الآن مهاراتك واهتماماتك.");
+              showMsg("success", "تم حفظ ملفك في profiles؛ حدّد الآن مهاراتك واهتماماتك.");
             }
           } else {
-            showMsg("success", `أهلاً بك يا ${updated.displayName}! تم حفظ بياناتك.`);
+            showMsg("success", `أهلاً بك يا ${updated.displayName}! تم حفظ بياناتك في profiles.`);
           }
 
           setOnboardingStep(2);
@@ -523,8 +569,12 @@
         async function finishOnboarding() {
           const activeName = student.displayName || "طالب";
           const finalized = { ...student, loggedIn: true, displayName: activeName };
+          const savedResult = await saveProfileToSupabase(finalized);
+          if (savedResult?.error) {
+            showMsg("warning", `تعذر حفظ التعديلات في profiles: ${savedResult.error.message}`);
+            return;
+          }
           setStudent(finalized);
-          await saveProfileToSupabase(finalized);
 
           setTalents((prev) => [
             {
@@ -548,7 +598,7 @@
 
           const creator = student.loggedIn && student.displayName ? student.displayName : "مقدم الفكرة";
           const item = {
-            id: `opp-${Date.now()}`,
+            id: "",
             title: newOpp.title.trim(),
             type: newOpp.type,
             partner: newOpp.partner.trim() || "فريق طلابي / جهة متعاونة",
@@ -573,29 +623,42 @@
                   outcomes: [item.outcome],
                   status: "pending_review",
                 })
-                .select()
+                .select("id, status")
                 .single();
 
               if (error) {
-                setOpportunities((prev) => [item, ...prev]);
-                showMsg("warning", `أُضيف محلياً لكن Supabase أرجع: ${error.message}`);
+                showMsg("warning", `تعذر حفظ المشروع في Supabase: ${error.message}`);
                 return;
               }
-              if (data?.id) item.id = String(data.id);
-              showMsg("success", "تم حفظ الفرصة/المشروع في Supabase بحالة مراجعة.");
+
+              const dbId = data?.id ? String(data.id).trim() : "";
+              if (!isValidUuid(dbId)) {
+                showMsg(
+                  "warning",
+                  "تم الإرسال ولكن لم يرجع Supabase معرّف UUID صالحاً؛ تأكد من ضبط default gen_random_uuid() لعمود id."
+                );
+                return;
+              }
+
+              item.id = dbId;
+              item.status = data?.status || "pending_review";
+              setOpportunities((prev) => [item, ...prev]);
+              setNewOpp({
+                title: "",
+                type: "مسابقة / هاكاثون",
+                partner: "فريق طلابي / جهة متعاونة",
+                summary: "",
+                outcome: "مخرج موثق في بورتفوليو الفريق",
+              });
+              showMsg("success", "تم حفظ المشروع/الفرصة في Supabase بمعرّف UUID وحالة مراجعة.");
+              return;
             } catch (err) {
-              showMsg("warning", `تعذر الحفظ في Supabase: ${err?.message || "خطأ اتصال"}`);
+              showMsg("warning", `تعذر الاتصال بـ Supabase: ${err?.message || "خطأ اتصال"}`);
+              return;
             }
           }
 
-          setOpportunities((prev) => [item, ...prev]);
-          setNewOpp({
-            title: "",
-            type: "مسابقة / هاكاثون",
-            partner: "فريق طلابي / جهة متعاونة",
-            summary: "",
-            outcome: "مخرج موثق في بورتفوليو الفريق",
-          });
+          showMsg("warning", "تعذر الوصول إلى عميل Supabase؛ لم يتم تسجيل معرّف UUID في قاعدة البيانات.");
         }
 
         function handleJoinOpportunity(id) {
@@ -611,22 +674,41 @@
         }
 
         async function handleAdminStatus(id, nextStatus) {
-          if (supabaseClient) {
-            try {
-              const { error } = await supabaseClient
-                .from("projects")
-                .update({ status: nextStatus })
-                .eq("id", id);
-              if (error) {
-                showMsg("warning", `لم يتم تحديث الحالة في Supabase: ${error.message}`);
-                return;
-              }
-            } catch {}
+          const cleanId = String(id || "").trim();
+          if (!isValidUuid(cleanId)) {
+            showMsg(
+              "warning",
+              "لا يمكن تحديث حالة هذا العنصر في قاعدة البيانات لأن معرّفه ليس UUID صالحاً (قد يكون نموذجاً استرشادياً أو غير محفوظ في جدول projects)."
+            );
+            return;
           }
-          setOpportunities((prev) =>
-            prev.map((opp) => (opp.id === id ? { ...opp, status: nextStatus } : opp))
-          );
-          showMsg("success", `تم تحديث حالة العنصر إلى: ${nextStatus}`);
+
+          if (!supabaseClient) {
+            showMsg("warning", "تعذر الاتصال بـ Supabase لتحديث الحالة.");
+            return;
+          }
+
+          try {
+            const { data, error } = await supabaseClient
+              .from("projects")
+              .update({ status: nextStatus })
+              .eq("id", cleanId)
+              .select("id, status")
+              .single();
+
+            if (error) {
+              showMsg("warning", `لم يتم تحديث الحالة في Supabase: ${error.message}`);
+              return;
+            }
+
+            const updatedStatus = data?.status || nextStatus;
+            setOpportunities((prev) =>
+              prev.map((opp) => (opp.id === cleanId ? { ...opp, status: updatedStatus } : opp))
+            );
+            showMsg("success", `تم تحديث حالة المشروع في Supabase إلى: ${updatedStatus}`);
+          } catch (err) {
+            showMsg("warning", `خطأ أثناء تحديث الحالة في Supabase: ${err?.message || "خطأ اتصال"}`);
+          }
         }
 
         async function handleAddPortfolio(e) {
@@ -1589,7 +1671,7 @@
             </main>
 
             <footer className="border-t border-amber-900/10 bg-[#fffdf9] py-6 text-center text-xs text-slate-600">
-              NileTalents — مجتمعات المواهب والفرق والمشاريع والفرص لطلاب المدارس
+              NileTalents — مجتمعات المواهب والفرق والمشاريع والفرص والبورتفوليو لطلاب المدارس
             </footer>
           </div>
         );
