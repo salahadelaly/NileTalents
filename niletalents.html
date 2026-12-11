@@ -1,0 +1,2002 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NileTalents | منصة المواهب والفرق والمشاريع لطلاب المدارس في مصر</title>
+
+    <!-- خط القاهرة العربي لدعم الهوية البصرية واللغة العربية بأناقة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- مكتبة Tailwind CSS للتصميم المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- مكتبات React 18 و Babel للعمل المباشر داخل ملف واحد -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- عميل Supabase الرسمي للربط بقاعدة البيانات -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+      /* إعداد الخط والاتجاه والهوية المصرية الدافئة */
+      html,
+      body {
+        font-family: "Cairo", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        background-color: #faf7f2;
+        color: #0f172a;
+        overflow-x: hidden;
+      }
+
+      /* نقشة نقطية خفيفة مستوحاة من الزخارف والرمال الذهبية */
+      .nile-pattern {
+        background-image: radial-gradient(circle at 1px 1px, rgba(217, 167, 74, 0.16) 1px, transparent 0);
+        background-size: 24px 24px;
+      }
+
+      /* لمسة زخرفية علوية نيلية-ذهبية */
+      .nile-top-accent {
+        background: linear-gradient(90deg, #081c2c 0%, #0e6b6e 50%, #d9a74a 100%);
+      }
+    </style>
+  </head>
+  <body class="bg-[#faf7f2] text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-950">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useEffect, useMemo, useState } = React;
+
+      // إعدادات الاتصال بقاعدة بيانات Supabase ورمز الإدارة التجريبي للجنة
+      const SUPABASE_URL = "https://wbljzrhorlptseeyhuts.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable__MmB5ddp_1ptilJwYMYEjw_oXNCawU2";
+      const ADMIN_PASSCODE = "NILE-ADMIN-2026";
+      const LOGO_OVERRIDE_STORAGE_KEY = "niletalents_custom_logo_url_v1";
+
+      const UUID_REGEX =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+      function isValidUuid(value) {
+        return UUID_REGEX.test(String(value || "").trim());
+      }
+
+      const supabaseClient = (() => {
+        try {
+          if (window.supabase && typeof window.supabase.createClient === "function") {
+            return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          }
+          return null;
+        } catch (err) {
+          console.error("Supabase initialization error:", err);
+          return null;
+        }
+      })();
+
+      // شعار NileTalents Education Emblem المخصص بدقة: ثلاث شخصيات طلابية محتفية، قبعة تخرج بشرابة ذهبية، نجمة رباعية ذهبية، قمم هندسية، وموجتا النيل الكحلي والفيروزي مع النص الإنجليزي
+      function NileTalentsLogo({ customLogoUrl = "", compact = false }) {
+        const hasCustomImage = Boolean(customLogoUrl && String(customLogoUrl).trim());
+
+        return (
+          <div className="flex items-center gap-2.5 text-right select-none">
+            <div
+              className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-[#d9a74a]/45 ${
+                compact ? "h-12 w-28 px-1.5" : "h-14 w-32 px-2"
+              }`}
+            >
+              {hasCustomImage ? (
+                <img
+                  src={customLogoUrl}
+                  alt="شعار NileTalents"
+                  className="h-full w-full object-contain"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              ) : (
+                <svg
+                  viewBox="0 0 260 155"
+                  className="h-full w-full"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  role="img"
+                  aria-label="NileTalents Education Emblem - Connect. Create. Achieve."
+                >
+                  <defs>
+                    <linearGradient id="nileWaveTeal" x1="65" y1="88" x2="225" y2="70" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#081c2c" />
+                      <stop offset="48%" stopColor="#0e6b6e" />
+                      <stop offset="100%" stopColor="#128387" />
+                    </linearGradient>
+                    <linearGradient id="leftFigureTeal" x1="90" y1="42" x2="125" y2="78" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#148c90" />
+                      <stop offset="100%" stopColor="#094c57" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* النجمة الرباعية الذهبية أعلى اليمين */}
+                  <path
+                    d="M166 7L169.4 17.6L180 21L169.4 24.4L166 35L162.6 24.4L152 21L162.6 17.6L166 7Z"
+                    fill="#f4b429"
+                  />
+
+                  {/* القمم الهندسية اليسرى */}
+                  <path
+                    d="M44 86L68 62L88 82L108 61L128 81L124 83L108 67L92 84L84 84L68 69L52 86H44Z"
+                    fill="#081c2c"
+                  />
+                  <path d="M68 69L84 84H75L68 76L61 84H55L68 69Z" fill="#ffffff" />
+
+                  {/* الشخصية الطلابية اليسرى باللون الفيروزي */}
+                  <circle cx="111" cy="46" r="6.5" fill="#118286" />
+                  <path
+                    d="M91 48C97 54 105 56 113 53C118 51 122 47 125 43C126 55 123 68 113 78C113 68 109 61 102 56C98 53 94 51 91 48Z"
+                    fill="url(#leftFigureTeal)"
+                  />
+
+                  {/* الشخصية الطلابية المركزية باللون الكحلي العميق مع قبعة التخرج والشرابة الذهبية */}
+                  <circle cx="139" cy="40" r="7.2" fill="#081c2c" />
+                  <path
+                    d="M123 26L139 19L157 25L141 33L123 26Z"
+                    fill="#081c2c"
+                  />
+                  <path
+                    d="M128 31C134 27 144 27 150 31L152 36C145 33 135 33 129 37L128 31Z"
+                    fill="#081c2c"
+                  />
+                  <path d="M125 27V38" stroke="#d9a74a" strokeWidth="1.6" strokeLinecap="round" />
+                  <circle cx="125" cy="40" r="2.1" fill="#e5b65c" />
+                  <path
+                    d="M123 79C135 72 136 58 124 46C131 50 137 51 143 49C151 46 156 38 160 25C160 44 156 61 144 71C137 76 130 78 123 79Z"
+                    fill="#081c2c"
+                  />
+
+                  {/* الشخصية الطلابية اليمنى باللون الفيروزي */}
+                  <circle cx="177" cy="45" r="6.4" fill="#108084" />
+                  <path
+                    d="M150 68C160 56 164 40 165 25C168 36 169 46 173 51C178 56 186 54 195 48C189 56 181 62 171 65C163 67 156 68 150 68Z"
+                    fill="#0f7c80"
+                  />
+
+                  {/* موجتا النيل الكحلية والفيروزية */}
+                  <path
+                    d="M35 89C68 83 102 86 134 73C165 60 198 57 224 75C197 65 169 69 140 82C111 95 75 93 35 89Z"
+                    fill="#081c2c"
+                  />
+                  <path
+                    d="M84 96C122 98 152 82 180 73C201 66 218 70 227 81C214 75 198 75 178 83C152 94 123 102 84 96Z"
+                    fill="url(#nileWaveTeal)"
+                  />
+
+                  {/* كلمة NileTalents باللون الكحلي والفيروزي */}
+                  <text
+                    x="130"
+                    y="124"
+                    textAnchor="middle"
+                    fontFamily="'Cairo', system-ui, -apple-system, sans-serif"
+                    fontSize="31"
+                    fontWeight="800"
+                    letterSpacing="-0.5"
+                  >
+                    <tspan fill="#081c2c">Nile</tspan>
+                    <tspan fill="#0e6b6e">Talents</tspan>
+                  </text>
+
+                  {/* شعار Connect. Create. Achieve. مع الخطين الجانبيين */}
+                  <line x1="25" y1="139" x2="64" y2="139" stroke="#0e6b6e" strokeWidth="1.6" strokeLinecap="round" />
+                  <text
+                    x="130"
+                    y="143"
+                    textAnchor="middle"
+                    fontFamily="system-ui, -apple-system, sans-serif"
+                    fontSize="10.2"
+                    fontWeight="600"
+                    letterSpacing="2.2"
+                    fill="#081c2c"
+                  >
+                    Connect. Create. Achieve.
+                  </text>
+                  <line x1="196" y1="139" x2="235" y2="139" stroke="#0e6b6e" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+              )}
+            </div>
+            {!compact && (
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-base font-extrabold tracking-tight text-[#0c2d48]">
+                    NileTalents
+                  </span>
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#d9a74a]" />
+                </div>
+                <div className="text-[11px] font-semibold text-[#0e6b6e]">
+                  مجتمعات المواهب والفرق والمشاريع للطلاب
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      // الركائز الأساسية للرؤية الوطنية لطلاب المدارس في مصر
+      const PILLARS = [
+        {
+          id: "communities",
+          badge: "01 • مجتمعات لكل المواهب",
+          title: "اجمع الطلاب حول الشغف والطموح",
+          desc: "نفتح الباب لكافة المواهب المدرسية — تقنية، فنية، إعلامية، بحثية، أو ريادية — ليبني الطلاب علاقات حقيقية مع أقران يشاركونهم الرؤية.",
+        },
+        {
+          id: "teams-competitions",
+          badge: "02 • فرق ومسابقات وفرص حقيقية",
+          title: "كوّن فريقك وشارك في مشاريع وفرص تكسب منها",
+          desc: "كوّن فرقاً متكاملة لخوض المسابقات والهاكاثونات، وتعاون في مشاريع حقيقية مع جهات ومؤسسات تتيح للطلاب خبرة وعائداً وتوظيفاً حقيقياً لمهاراتهم.",
+        },
+        {
+          id: "portfolio-gateway",
+          badge: "03 • بورتفوليو يفتح الأبواب",
+          title: "وثّق مسيرتك لتكون واجهتك أمام العالم",
+          desc: "كل مسابقة أو مشروع أو خدمة تنفذها تتحول إلى بورتفوليو عملي موثق يعرّف الآخرين بقدراتك ويجلب لك فرصاً أوسع.",
+        },
+      ];
+
+      // المجتمعات التخصصية الشاملة لكافة المواهب الطلابية
+      const COMMUNITIES = [
+        {
+          slug: "tech-programming",
+          name: "البرمجة وتطوير الويب والتطبيقات",
+          focus: "بناء مواقع وتطبيقات وحلول برمجية للفرق والمشاريع",
+          whatInside: "غرفة تنسيق الفرق البرمجية، مشاركة النماذج الأولية، وتوزيع أدوار الواجهة والباك إند.",
+        },
+        {
+          slug: "ai-science",
+          name: "الذكاء الاصطناعي والبحث العلمي",
+          focus: "النماذج الذكية، تحليل البيانات، والأبحاث التطبيقية",
+          whatInside: "تبادل الأفكار البحثية، مجموعات العمل للهاكاثونات العلمية، وتوثيق المنهجيات.",
+        },
+        {
+          slug: "robotics-engineering",
+          name: "الروبوتات والأنظمة الهندسية",
+          focus: "الحساسات، التحكم، والنماذج الهندسية الملموسة",
+          whatInside: "تشكيل فرق الهندسة والنماذج الأولية وتنسيق خطوات التجربة والاختبار.",
+        },
+        {
+          slug: "design-media",
+          name: "التصميم الجرافيكي والإنتاج المرئي والفنون",
+          focus: "الهوية البصرية، واجهات المستخدم، المونتاج، والفنون",
+          whatInside: "تقديم الدعم البصري والعروض التقديمية والفيديوهات والأعمال الإبداعية لفرق المشاريع.",
+        },
+        {
+          slug: "entrepreneurship",
+          name: "الابتكار وريادة الأعمال والفرص العملية",
+          focus: "تحويل المهارة والمشروع إلى أثر حقيقي وفرص تعاون وكسب",
+          whatInside: "بناء نموذج العمل، دراسة احتياج الجهات والمشروعات، وتجهيز المشاريع للمسابقات والمبادرات.",
+        },
+        {
+          slug: "writing-storytelling",
+          name: "الكتابة والسرد والإعلام والعروض التقديمية",
+          focus: "صياغة الرؤية، كتابة المحتوى، الصحافة، والإلقاء",
+          whatInside: "إعداد السرد القصصي للمشروع وملفات العرض التقديمي والرسائل الإعلامية للتحكيم والجهات.",
+        },
+      ];
+
+      // المحافظات المصرية المتاحة في ملف الطالب
+      const GOVERNORATES = [
+        "المنوفية",
+        "القاهرة",
+        "الجيزة",
+        "الإسكندرية",
+        "الدقهلية",
+        "الشرقية",
+        "الغربية",
+        "أسيوط",
+        "أسوان",
+        "دمياط",
+        "السويس",
+        "بورسعيد",
+        "الإسماعيلية",
+        "الفيوم",
+        "بني سويف",
+        "المنيا",
+        "سوهاج",
+        "قنا",
+        "الأقصر",
+      ];
+
+      // قائمة شاملة بالمهارات والمواهب المتنوعة (تقنية، إبداعية، إعلامية، بحثية، ريادية)
+      const SKILL_OPTIONS = [
+        "تطوير ويب وتطبيقات",
+        "بايثون وذكاء اصطناعي",
+        "تصميم جرافيك وهوية بصرية",
+        "تصوير ومونتاج وإنتاج مرئي",
+        "إلكترونيات وروبوتات ونماذج",
+        "بحث علمي وتحليل بيانات",
+        "كتابة محتوى وصحافة وسرد",
+        "إلقاء وعروض تقديمية وتفاوض",
+        "ريادة أعمال وإدارة مشاريع",
+        "فنون وحرف وإبداع يدوي",
+      ];
+
+      // نموذج استرشادي واضح فقط (بدون أسماء أو سجلات طلابية وهمية)
+      const SAMPLE_TEMPLATES = [
+        {
+          id: "tpl-1",
+          title: "نموذج استرشادي: فريق مشروع طلابي متكامل (تقني + تصميم + إعلام وعرض)",
+          type: "نموذج استرشادي للمسابقات والفرص",
+          partner: "مسار استرشادي لطلاب المدارس",
+          summary:
+            "مثال توضيحي يوضح كيف يجمع طلاب ذوو مهارات متنوعة جهودهم في فريق واحد لخوض مسابقة أو تنفيذ مشروع لجهة والحصول على مخرج موثق في البورتفوليو.",
+          neededSkills: [
+            "تطوير ويب وتطبيقات",
+            "تصميم جرافيك وهوية بصرية",
+            "إلقاء وعروض تقديمية وتفاوض",
+          ],
+          outcome: "نموذج أو مخرج عملي + تجربة فريق حقيقية + توثيق في البورتفوليو",
+          status: "template",
+          members: [],
+        },
+      ];
+
+      function NileTalentsApp() {
+        const [view, setView] = useState("landing");
+        const [authTab, setAuthTab] = useState("register");
+        const [onboardingStep, setOnboardingStep] = useState(1);
+        const [banner, setBanner] = useState(null);
+        const [adminUnlocked, setAdminUnlocked] = useState(false);
+        const [adminPassInput, setAdminPassInput] = useState("");
+        const [selectedCommunitySlug, setSelectedCommunitySlug] = useState("tech-programming");
+        const [customLogoUrl, setCustomLogoUrl] = useState(() => {
+          try {
+            return localStorage.getItem(LOGO_OVERRIDE_STORAGE_KEY) || "";
+          } catch {
+            return "";
+          }
+        });
+        const [logoUrlDraft, setLogoUrlDraft] = useState(() => {
+          try {
+            return localStorage.getItem(LOGO_OVERRIDE_STORAGE_KEY) || "";
+          } catch {
+            return "";
+          }
+        });
+        const [showLogoCustomizer, setShowLogoCustomizer] = useState(false);
+          bio: "",
+          skills: [],
+          interests: [],
+        });
+
+        // نموذج التسجيل / تسجيل الدخول
+        const [authForm, setAuthForm] = useState({
+          displayName: "",
+          email: "",
+          password: "",
+          schoolStage: "الثانوي",
+          governorate: "المنوفية",
+          bio: "",
+        });
+
+        // حالات البيانات الحية والقادمة من Supabase (تبدأ فارغة للزائر الجديد)
+        const [talents, setTalents] = useState([]);
+        const [joinedSlugs, setJoinedSlugs] = useState([]);
+        const [opportunities, setOpportunities] = useState(SAMPLE_TEMPLATES);
+        const [tasks, setTasks] = useState([]);
+        const [newTaskTitle, setNewTaskTitle] = useState("");
+        const [portfolio, setPortfolio] = useState([]);
+
+        // نماذج إضافة فرصة/مشروع وإضافة إنجاز للبورتفوليو
+        const [newOpp, setNewOpp] = useState({
+          title: "",
+          type: "مسابقة / هاكاثون",
+          partner: "فريق طلابي / جهة متعاونة",
+          summary: "",
+          outcome: "مخرج موثق في بورتفوليو الفريق",
+        });
+
+        const [newPortfolioItem, setNewPortfolioItem] = useState({
+          title: "",
+          category: "مسابقة / هاكاثون",
+          detail: "",
+        });
+
+        // مفتاح تعريفي موحد لربط العضويات والمهام والبورتفوليو بالمستخدم الحالي
+        const memberKey = useMemo(() => {
+          return (student.email || student.displayName || "guest_student").trim().toLowerCase();
+        }, [student.email, student.displayName]);
+
+        function showMsg(type, text) {
+          setBanner({ type, text });
+        }
+
+        function handleSaveCustomLogoUrl(e) {
+          e.preventDefault();
+          const trimmed = logoUrlDraft.trim();
+          setCustomLogoUrl(trimmed);
+          try {
+            if (trimmed) {
+              localStorage.setItem(LOGO_OVERRIDE_STORAGE_KEY, trimmed);
+            } else {
+              localStorage.removeItem(LOGO_OVERRIDE_STORAGE_KEY);
+            }
+          } catch {}
+          showMsg(
+            "success",
+            trimmed
+              ? "تم تطبيق رابط الشعار المخصص وحفظه في المتصفح."
+              : "تمت استعادة شعار NileTalents Education Emblem الافتراضي."
+          );
+        }
+
+        function handleCustomLogoFileChange(e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const dataUrl = typeof reader.result === "string" ? reader.result : "";
+            if (!dataUrl) return;
+            setCustomLogoUrl(dataUrl);
+            setLogoUrlDraft(dataUrl);
+            try {
+              localStorage.setItem(LOGO_OVERRIDE_STORAGE_KEY, dataUrl);
+            } catch {}
+            showMsg("success", `تم تحميل شعار (${file.name}) وتطبيقه على الهيدر.`);
+          };
+          reader.readAsDataURL(file);
+        }
+
+        function handleResetDefaultLogo() {
+          setCustomLogoUrl("");
+          setLogoUrlDraft("");
+          try {
+            localStorage.removeItem(LOGO_OVERRIDE_STORAGE_KEY);
+          } catch {}
+          showMsg("success", "تمت إعادة تعيين شعار NileTalents الافتراضي.");
+        }
+            } catch (err) {
+              console.error("Failed loading projects:", err);
+            }
+
+            try {
+              const { data: profData, error } = await supabaseClient
+                .from("profiles")
+                .select("*")
+                .limit(60);
+              if (mounted && !error && profData && profData.length > 0) {
+                const dbTalents = profData.map((p) => ({
+                  id: String(p.id),
+                  display_name: p.display_name || "طالب",
+                  school_stage: p.school_stage || "الثانوي",
+                  governorate: p.governorate || "المنوفية",
+                  bio: p.bio || "",
+                  skills: Array.isArray(p.skills) ? p.skills : [],
+                  interests: Array.isArray(p.interests) ? p.interests : [],
+                }));
+                setTalents(dbTalents);
+              }
+            } catch (err) {
+              console.error("Failed loading profiles:", err);
+            }
+
+            try {
+              const { data: taskData, error } = await supabaseClient
+                .from("tasks")
+                .select("*")
+                .limit(60);
+              if (mounted && !error && taskData) {
+                setTasks(
+                  taskData.map((t) => ({
+                    id: String(t.id),
+                    title: t.title,
+                    done: Boolean(t.done),
+                  }))
+                );
+              }
+            } catch (err) {
+              console.error("Failed loading tasks:", err);
+            }
+
+            try {
+              const { data: portData, error } = await supabaseClient
+                .from("portfolio_items")
+                .select("*")
+                .limit(60);
+              if (mounted && !error && portData) {
+                setPortfolio(
+                  portData.map((item) => ({
+                    id: String(item.id),
+                    title: item.title,
+                    category: item.category || "مشروع فريق",
+                    detail: item.detail || "",
+                  }))
+                );
+              }
+            } catch (err) {
+              console.error("Failed loading portfolio_items:", err);
+            }
+          }
+
+          loadCatalogFromSupabase();
+          return () => {
+            mounted = false;
+          };
+        }, []);
+
+        // استرجاع عضويات المجتمعات الخاصة بالطالب المسجّل من جدول community_memberships
+        async function loadUserMemberships(key) {
+          if (!supabaseClient || !key) return;
+          try {
+            const { data, error } = await supabaseClient
+              .from("community_memberships")
+              .select("community_slug")
+              .eq("member_key", key);
+            if (!error && data) {
+              setJoinedSlugs(Array.from(new Set(data.map((d) => d.community_slug).filter(Boolean))));
+            }
+          } catch (err) {
+            console.error("Failed loading memberships:", err);
+          }
+        }
+
+        // حفظ أو تحديث ملف الطالب في جدول profiles بقاعدة بيانات Supabase
+        async function saveProfileToSupabase(profileObj) {
+          if (!supabaseClient) return;
+          const idKey = (profileObj.email || profileObj.displayName || "student").trim().toLowerCase();
+          try {
+            const { error } = await supabaseClient.from("profiles").upsert({
+              id: idKey,
+              email: profileObj.email || "",
+              display_name: profileObj.displayName || "طالب",
+              school_stage: profileObj.schoolStage || "الثانوي",
+              governorate: profileObj.governorate || "المنوفية",
+              bio: profileObj.bio || "",
+              skills: profileObj.skills || [],
+              interests: profileObj.interests || [],
+              updated_at: new Date().toISOString(),
+            });
+            if (error) {
+              console.error("Profile upsert error:", error);
+            }
+          } catch (err) {
+            console.error("Profile save exception:", err);
+          }
+        }
+
+        // تبديل اختيار مهارة أو موهبة وحفظها إذا كان الطالب مسجلاً
+        function toggleSkill(skill) {
+          setStudent((prev) => {
+            const exists = prev.skills.includes(skill);
+            const next = {
+              ...prev,
+              skills: exists ? prev.skills.filter((s) => s !== skill) : [...prev.skills, skill],
+            };
+            if (prev.loggedIn || prev.displayName || prev.email) {
+              saveProfileToSupabase(next);
+            }
+            return next;
+          });
+        }
+
+        // تبديل اختيار مجال اهتمام وحفظه إذا كان الطالب مسجلاً
+        function toggleInterest(name) {
+          setStudent((prev) => {
+            const exists = prev.interests.includes(name);
+            const next = {
+              ...prev,
+              interests: exists ? prev.interests.filter((i) => i !== name) : [...prev.interests, name],
+            };
+            if (prev.loggedIn || prev.displayName || prev.email) {
+              saveProfileToSupabase(next);
+            }
+            return next;
+          });
+        }
+
+        // الانضمام إلى مجتمع أو إلغاء الانضمام وحفظ ذلك في community_memberships
+        async function handleToggleCommunity(slug) {
+          if (!student.loggedIn) {
+            showMsg("warning", "سجّل دخولك أو أنشئ حساباً أولاً لتنضم للمجتمعات وتُحفظ عضويتك.");
+            return;
+          }
+
+          const already = joinedSlugs.includes(slug);
+          setJoinedSlugs((prev) =>
+            already ? prev.filter((x) => x !== slug) : [...prev, slug]
+          );
+
+          if (supabaseClient) {
+            try {
+              if (already) {
+                await supabaseClient
+                  .from("community_memberships")
+                  .delete()
+                  .eq("member_key", memberKey)
+                  .eq("community_slug", slug);
+                showMsg("success", "تم إلغاء انضمامك من المجتمع.");
+              } else {
+                await supabaseClient.from("community_memberships").insert({
+                  member_key: memberKey,
+                  community_slug: slug,
+                });
+                showMsg("success", "تم تسجيل انضمامك إلى المجتمع بنجاح.");
+              }
+            } catch (err) {
+              console.error("Community toggle error:", err);
+            }
+          }
+        }
+
+        // معالجة إنشاء حساب جديد أو تسجيل الدخول واسترجاع بيانات الطالب من Supabase
+        async function handleAuthSubmit(e) {
+          e.preventDefault();
+          const cleanEmail = authForm.email.trim().toLowerCase();
+
+          if (authTab === "login") {
+            let foundProfile = null;
+            if (supabaseClient) {
+              try {
+                await supabaseClient.auth.signInWithPassword({
+                  email: cleanEmail,
+                  password: authForm.password,
+                });
+              } catch {}
+
+              try {
+                const { data, error } = await supabaseClient
+                  .from("profiles")
+                  .select("*")
+                  .or(`id.eq.${cleanEmail},email.eq.${cleanEmail}`)
+                  .limit(1);
+                if (!error && data && data.length > 0) {
+                  foundProfile = data[0];
+                }
+              } catch (err) {
+                console.error("Profile lookup error:", err);
+              }
+            }
+
+            if (foundProfile) {
+              const restored = {
+                loggedIn: true,
+                email: foundProfile.email || cleanEmail,
+                displayName: foundProfile.display_name || cleanEmail.split("@")[0],
+                schoolStage: foundProfile.school_stage || "الثانوي",
+                governorate: foundProfile.governorate || "المنوفية",
+                bio: foundProfile.bio || "",
+                skills: Array.isArray(foundProfile.skills) ? foundProfile.skills : [],
+                interests: Array.isArray(foundProfile.interests) ? foundProfile.interests : [],
+              };
+              setStudent(restored);
+              await loadUserMemberships((restored.email || restored.displayName).toLowerCase());
+              setView("profile");
+              showMsg(
+                "success",
+                `تم تسجيل الدخول واسترجاع ملفك يا ${restored.displayName} من قاعدة البيانات.`
+              );
+              return;
+            }
+
+            const fallbackStudent = {
+              ...student,
+              loggedIn: true,
+              email: cleanEmail,
+              displayName: student.displayName || cleanEmail.split("@")[0] || "طالب",
+            };
+            setStudent(fallbackStudent);
+            await loadUserMemberships(cleanEmail);
+            setView("profile");
+            showMsg(
+              "warning",
+              "تم الدخول بالبريد؛ لم يُعثر على سجل سابق في جدول profiles لهذا البريد بعد، يمكنك إكمال بياناتك وحفظها."
+            );
+            return;
+          }
+
+          const finalName = authForm.displayName.trim() || cleanEmail.split("@")[0] || "طالب";
+          const updated = {
+            ...student,
+            loggedIn: true,
+            email: cleanEmail,
+            displayName: finalName,
+            schoolStage: authForm.schoolStage,
+            governorate: authForm.governorate,
+            bio: authForm.bio.trim(),
+          };
+          setStudent(updated);
+          await saveProfileToSupabase(updated);
+          await loadUserMemberships(cleanEmail);
+
+          if (supabaseClient && cleanEmail && authForm.password) {
+            try {
+              const { error } = await supabaseClient.auth.signUp({
+                email: cleanEmail,
+                password: authForm.password,
+                options: {
+                  data: {
+                    display_name: updated.displayName,
+                    school_stage: updated.schoolStage,
+                    governorate: updated.governorate,
+                  },
+                },
+              });
+              if (error) {
+                showMsg(
+                  "warning",
+                  `تم حفظ ملفك في قاعدة البيانات، وملاحظة الحساب: ${error.message}`
+                );
+              } else {
+                showMsg(
+                  "success",
+                  "تم إنشاء حسابك وحفظ ملفك! حدّد الآن مهاراتك واهتماماتك في الخطوة الثانية."
+                );
+              }
+            } catch {
+              showMsg("success", "تم حفظ ملفك؛ حدّد الآن مهاراتك واهتماماتك.");
+            }
+          } else {
+            showMsg("success", `أهلاً بك يا ${updated.displayName}! تم حفظ بياناتك.`);
+          }
+
+          setOnboardingStep(2);
+          setView("onboarding");
+        }
+
+        // تسجيل الخروج وإعادة ضبط حالة الجلسة للزائر
+        function handleLogout() {
+          if (supabaseClient) {
+            supabaseClient.auth.signOut().catch(() => {});
+          }
+          setStudent({
+            loggedIn: false,
+            email: "",
+            displayName: "",
+            schoolStage: "الثانوي",
+            governorate: "المنوفية",
+            bio: "",
+            skills: [],
+            interests: [],
+          });
+          setJoinedSlugs([]);
+          setView("landing");
+          showMsg(
+            "success",
+            "تم تسجيل الخروج؛ يمكنك الدخول مرة أخرى بنفس البريد لاسترجاع بياناتك."
+          );
+        }
+
+        // إنهاء الخطوة الثانية وحفظ المهارات والاهتمامات في بروفايل الطالب وقاعدة البيانات
+        async function finishOnboarding() {
+          const activeName = student.displayName || "طالب";
+          const finalized = { ...student, loggedIn: true, displayName: activeName };
+          setStudent(finalized);
+          await saveProfileToSupabase(finalized);
+
+          setTalents((prev) => [
+            {
+              id: `me-${memberKey}`,
+              display_name: activeName,
+              school_stage: finalized.schoolStage,
+              governorate: finalized.governorate,
+              bio: finalized.bio || "",
+              skills: finalized.skills,
+              interests: finalized.interests,
+            },
+            ...prev.filter((t) => t.id !== `me-${memberKey}`),
+          ]);
+          setView("profile");
+          showMsg("success", "تم حفظ مهاراتك وتحديث الداش بورد داخل بروفايلك.");
+        }
+
+        // إضافة فرصة أو مشروع أو مسابقة جديدة وحفظها في جدول projects بـ Supabase
+        async function handleAddOpportunity(e) {
+          e.preventDefault();
+          if (!newOpp.title.trim() || !newOpp.summary.trim()) return;
+
+          const creator =
+            student.loggedIn && student.displayName ? student.displayName : "مقدم الفكرة";
+          const item = {
+            id: `opp-${Date.now()}`,
+            title: newOpp.title.trim(),
+            type: newOpp.type,
+            partner: newOpp.partner.trim() || "فريق طلابي / جهة متعاونة",
+            summary: newOpp.summary.trim(),
+            neededSkills: student.skills.length ? student.skills : [],
+            outcome: newOpp.outcome.trim() || "مخرج موثق في بورتفوليو الفريق",
+            status: "pending_review",
+            members: [creator],
+          };
+
+          if (supabaseClient) {
+            try {
+              const { data, error } = await supabaseClient
+                .from("projects")
+                .insert({
+                  title: item.title,
+                  summary: item.summary,
+                  description: item.summary,
+                  kind: item.type.includes("مسابقة") ? "competition" : "project",
+                  community_slug: selectedCommunitySlug || "tech-programming",
+                  required_skills: item.neededSkills,
+                  outcomes: [item.outcome],
+                  status: "pending_review",
+                })
+                .select()
+                .single();
+
+              if (error) {
+                setOpportunities((prev) => [item, ...prev]);
+                showMsg("warning", `أُضيف محلياً لكن Supabase أرجع: ${error.message}`);
+                return;
+              }
+              if (data?.id) item.id = String(data.id);
+              showMsg("success", "تم حفظ الفرصة/المشروع في Supabase بحالة مراجعة.");
+            } catch (err) {
+              showMsg("warning", `تعذر الحفظ في Supabase: ${err?.message || "خطأ اتصال"}`);
+            }
+          }
+
+          setOpportunities((prev) => [item, ...prev]);
+          setNewOpp({
+            title: "",
+            type: "مسابقة / هاكاثون",
+            partner: "فريق طلابي / جهة متعاونة",
+            summary: "",
+            outcome: "مخرج موثق في بورتفوليو الفريق",
+          });
+        }
+
+        // الانضمام إلى فريق مشروع أو مسابقة أو فرصة
+        function handleJoinOpportunity(id) {
+          const memberName =
+            student.loggedIn && student.displayName ? student.displayName : "عضو جديد";
+          setOpportunities((prev) =>
+            prev.map((opp) => {
+              if (opp.id !== id) return opp;
+              if (opp.members.includes(memberName)) return opp;
+              return { ...opp, members: [...opp.members, memberName] };
+            })
+          );
+          showMsg("success", "تمت إضافتك إلى فريق الفرصة/المشروع.");
+        }
+
+        // اعتماد أو رفض مشروع من لوحة الإدارة وتحديث حالته في Supabase
+        async function handleAdminStatus(id, nextStatus) {
+          if (supabaseClient) {
+            try {
+              const { error } = await supabaseClient
+                .from("projects")
+                .update({ status: nextStatus })
+                .eq("id", id);
+              if (error) {
+                showMsg("warning", `لم يتم تحديث الحالة في Supabase: ${error.message}`);
+                return;
+              }
+            } catch (err) {
+              console.error("Admin status update error:", err);
+            }
+          }
+
+          setOpportunities((prev) =>
+            prev.map((opp) => (opp.id === id ? { ...opp, status: nextStatus } : opp))
+          );
+          showMsg("success", `تم تحديث حالة العنصر إلى: ${nextStatus}`);
+        }
+
+        // إضافة إنجاز أو مخرج إلى البورتفوليو وحفظه في portfolio_items بـ Supabase
+        async function handleAddPortfolio(e) {
+          e.preventDefault();
+          if (!newPortfolioItem.title.trim()) return;
+
+          const entry = {
+            id: `port-${Date.now()}`,
+            title: newPortfolioItem.title.trim(),
+            category: newPortfolioItem.category,
+            detail: newPortfolioItem.detail.trim() || "إنجاز موثق ضمن رحلة NileTalents.",
+          };
+
+          setPortfolio((prev) => [entry, ...prev]);
+          setNewPortfolioItem({ title: "", category: "مسابقة / هاكاثون", detail: "" });
+
+          if (supabaseClient) {
+            try {
+              const { error } = await supabaseClient.from("portfolio_items").insert({
+                id: entry.id,
+                owner_key: memberKey,
+                title: entry.title,
+                category: entry.category,
+                detail: entry.detail,
+              });
+              if (error) {
+                showMsg(
+                  "warning",
+                  `أُضيف للبورتفوليو محلياً؛ تأكد من جدول portfolio_items في Supabase (${error.message})`
+                );
+                return;
+              }
+            } catch {}
+          }
+          showMsg("success", "تمت إضافة الإنجاز إلى البورتفوليو وحفظه.");
+        }
+
+        // إضافة مهمة تعاونية في مساحة العمل وحفظها في جدول tasks بـ Supabase
+        async function handleAddTask(e) {
+          e.preventDefault();
+          if (!newTaskTitle.trim()) return;
+
+          const taskObj = {
+            id: `task-${Date.now()}`,
+            title: newTaskTitle.trim(),
+            done: false,
+          };
+
+          setTasks((prev) => [...prev, taskObj]);
+          setNewTaskTitle("");
+
+          if (supabaseClient) {
+            try {
+              const { error } = await supabaseClient.from("tasks").insert({
+                id: taskObj.id,
+                title: taskObj.title,
+                done: false,
+              });
+              if (error) {
+                showMsg(
+                  "warning",
+                  `أُضيفت المهمة محلياً؛ تأكد من جدول tasks في Supabase (${error.message})`
+                );
+                return;
+              }
+            } catch {}
+          }
+          showMsg("success", "تمت إضافة المهمة إلى مساحة العمل.");
+        }
+
+        // تبديل حالة إنجاز مهمة وتحديثها في Supabase
+        async function handleToggleTask(taskId) {
+          const target = tasks.find((t) => t.id === taskId);
+          if (!target) return;
+          const nextDone = !target.done;
+          setTasks((prev) => prev.map((x) => (x.id === taskId ? { ...x, done: nextDone } : x)));
+
+          if (supabaseClient) {
+            try {
+              await supabaseClient.from("tasks").update({ done: nextDone }).eq("id", taskId);
+            } catch {}
+          }
+        }
+
+        // التحقق من رمز الإدارة التجريبي لفتح لوحة المراجعة والاعتماد
+        function handleUnlockAdmin(e) {
+          e.preventDefault();
+          if (adminPassInput.trim() === ADMIN_PASSCODE) {
+            setAdminUnlocked(true);
+            setAdminPassInput("");
+            showMsg("success", "تم فتح قسم الإدارة ومراجعة المشاريع.");
+          } else {
+            showMsg("warning", "رمز الإدارة غير صحيح؛ استخدم الرمز التجريبي الموضح في الصفحة.");
+          }
+        }
+
+        const activeCommunity = useMemo(() => {
+          return COMMUNITIES.find((c) => c.slug === selectedCommunitySlug) || COMMUNITIES[0];
+        }, [selectedCommunitySlug]);
+
+        const matchedTalents = useMemo(() => {
+          return talents.filter((t) => t.id !== `me-${memberKey}`);
+        }, [talents, memberKey]);
+
+        // شريط التنقل الرئيسي المطلوب
+        const nav = [
+          { id: "landing", label: "الرئيسية" },
+          { id: "communities", label: "المجتمعات" },
+          { id: "opportunities", label: "الفرص والفرق" },
+          { id: "workspace", label: "مساحة العمل" },
+          { id: "portfolio", label: "البورتفوليو" },
+          { id: "profile", label: "بروفايل الطالب" },
+          { id: "admin", label: "الإدارة" },
+        ];
+
+        return (
+          <div dir="rtl" className="min-h-screen flex flex-col bg-[#faf7f2] text-slate-900">
+            <header className="sticky top-0 z-30 border-b border-amber-900/10 bg-[#fffdf9]/95 backdrop-blur">
+              <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setView("landing")}
+                    className="flex items-center focus:outline-none"
+                  >
+                    <NileTalentsLogo customLogoUrl={customLogoUrl} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowLogoCustomizer((prev) => !prev)}
+                    title="تخصيص أو تبديل صورة الشعار"
+                    className="rounded-xl border border-amber-900/15 bg-[#faf7f2] px-2.5 py-1.5 text-[11px] font-bold text-[#0c2d48] hover:bg-amber-100/70"
+                  >
+                    {showLogoCustomizer ? "إخفاء الشعار" : "تبديل الشعار"}
+                  </button>
+                </div>
+
+                <nav className="flex flex-wrap items-center gap-1">
+                        view === item.id
+                          ? "bg-[#0c2d48] text-amber-50 shadow-2xs"
+                          : "text-slate-700 hover:bg-amber-100/70 hover:text-[#0c2d48]"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </nav>
+
+                <div className="flex items-center gap-2">
+                  {student.loggedIn && student.displayName ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setView("profile")}
+                        className="rounded-xl bg-[#0e6b6e] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0b5658]"
+                      >
+                        {student.displayName}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                      >
+                        خروج
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOnboardingStep(1);
+                        setView("onboarding");
+                      }}
+                      className="rounded-xl bg-[#0c2d48] px-4 py-2 text-xs font-bold text-amber-50 hover:bg-[#143d5e]"
+                    >
+                      إنشاء حساب / دخول
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {showLogoCustomizer && (
+                <div className="border-t border-amber-900/10 bg-[#faf7f2] px-4 py-3">
+                  <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+                    <form onSubmit={handleSaveCustomLogoUrl} className="flex flex-1 flex-wrap items-center gap-2 min-w-[260px]">
+                      <input
+                        type="url"
+                        value={logoUrlDraft}
+                        onChange={(e) => setLogoUrlDraft(e.target.value)}
+                        placeholder="ضع رابط صورة خارجي للشعار (اختياري)..."
+                        className="flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                      />
+                      <button
+                        type="submit"
+                        className="rounded-xl bg-[#0c2d48] px-3.5 py-1.5 text-xs font-bold text-amber-50 hover:bg-[#143d5e]"
+                      >
+                        تطبيق الرابط
+                      </button>
+                    </form>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="cursor-pointer rounded-xl border border-[#0e6b6e]/30 bg-white px-3 py-1.5 text-xs font-bold text-[#0e6b6e] hover:bg-teal-50">
+                        رفع ملف شعار
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleCustomLogoFileChange}
+                          className="hidden"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={handleResetDefaultLogo}
+                        className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-[#8a5a0c] hover:bg-amber-100"
+                      >
+                        الافتراضي (SVG)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </header>
+
+            {banner && (
+              <div className="mx-auto mt-4 w-full max-w-7xl px-4">
+                <div
+                  role="status"
+                  className={`flex items-center justify-between rounded-2xl border px-4 py-3 text-xs font-semibold ${
+                    banner.type === "success"
+                      ? "border-teal-300/70 bg-teal-50 text-teal-950"
+                      : "border-amber-300/80 bg-amber-50 text-amber-950"
+                  }`}
+                >
+                  <span>{banner.text}</span>
+                  <button
+                    type="button"
+                    onClick={() => setBanner(null)}
+                    className="rounded-lg px-2.5 py-1 text-slate-600 hover:bg-white/80"
+                  >
+                    إغلاق
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* المحتوى الرئيسي */}
+            <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
+              {/* 1. الرئيسية (landing) */}
+              {view === "landing" && (
+                <div className="space-y-12">
+                  <section className="nile-pattern overflow-hidden rounded-3xl border border-amber-900/15 bg-gradient-to-bl from-[#081c2c] via-[#0c2d48] to-[#0b4f52] p-8 text-white shadow-sm md:p-12">
+                    <div className="grid items-center gap-8 lg:grid-cols-3">
+                      <div className="space-y-5 lg:col-span-2">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-400/10 px-3.5 py-1 text-xs font-bold text-amber-300">
+                          مصر • كافة المواهب المدرسية • فرق ومسابقات وفرص حقيقية وبورتفوليو
+                        </div>
+                        <h1 className="text-3xl font-extrabold leading-snug md:text-5xl">
+                          اجمع موهبتك مع أقرانك، خُض مسابقات وفرصاً حقيقية، وابنِ بورتفوليو يفتح لك الطريق
+                        </h1>
+                        <p className="text-sm leading-relaxed text-slate-200/90 md:text-base">
+                          منصة وطنية لطلاب المدارس تجمع مختلف المواهب في مجتمعات حقيقية يشارك فيها الطلاب نفس الطموح والرؤية، ليكوّنوا فرقاً ويشاركوا في مسابقات وهاكاثونات ومشاريع وفرص عملية تتيح لهم توظيف مهاراتهم وتحقيق عائد وخبرة وبناء بورتفوليو يظهر قدراتهم للعالم.
+                        </p>
+                        <div className="flex flex-wrap gap-3 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOnboardingStep(1);
+                              setView("onboarding");
+                            }}
+                            className="rounded-2xl bg-[#d9a74a] px-6 py-3 text-sm font-extrabold text-[#081c2c] hover:bg-[#e5b65c]"
+                          >
+                            ابدأ رحلتك الآن
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setView("communities")}
+                            className="rounded-2xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold text-white hover:bg-white/15"
+                          >
+                            استكشف المجتمعات
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col items-center justify-center rounded-3xl border border-white/15 bg-white/95 p-6 text-[#081c2c] shadow-sm">
+                        <NileTalentsLogo customLogoUrl={customLogoUrl} compact />
+                        <div className="mt-3 text-center text-xs font-bold text-[#0e6b6e]">
+                          Connect. Create. Achieve.
+                        </div>
+                        <p className="mt-1.5 text-center text-[11px] text-slate-600">
+                          هوية بصرية لطلاب المدارس في مصر تجمع الشغف بالعمل الجماعي والإنجاز الموثق.
+                        </p>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section className="grid gap-5 md:grid-cols-3">
+                    {PILLARS.map((p) => (
+                      <div
+                        key={p.id}
+                        className="rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6 shadow-2xs"
+                      >
+                        <span className="inline-block rounded-lg bg-amber-100/80 px-2.5 py-1 text-[11px] font-extrabold text-[#8a5a0c]">
+                          {p.badge}
+                        </span>
+                        <h2 className="mt-3 text-lg font-extrabold text-[#0c2d48]">{p.title}</h2>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">{p.desc}</p>
+                      </div>
+                    ))}
+                  </section>
+
+                  <section className="rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6 md:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h2 className="text-xl font-extrabold text-[#0c2d48]">
+                          مجتمعات المواهب والتخصص
+                        </h2>
+                        <p className="mt-1 text-xs text-slate-600">
+                          مجتمعات تجمع الطلاب حول مواهبهم وطموحهم؛ اختر أي مجتمع لمعرفة ما بداخله والانضمام إليه
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setView("communities")}
+                        className="text-xs font-bold text-[#0e6b6e] hover:underline"
+                      >
+                        فتح صفحة المجتمعات ←
+                      </button>
+                    </div>
+
+                    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {COMMUNITIES.map((c) => {
+                        const joined = student.loggedIn && joinedSlugs.includes(c.slug);
+                        return (
+                          <div
+                            key={c.slug}
+                            className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-[#faf7f2] p-4"
+                          >
+                            <div>
+                              <span className="text-[11px] font-bold text-[#0e6b6e]">{c.focus}</span>
+                              <h3 className="mt-1 text-sm font-extrabold text-slate-900">
+                                {c.name}
+                              </h3>
+                              <p className="mt-1.5 text-xs text-slate-600">{c.whatInside}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedCommunitySlug(c.slug);
+                                setView("communities");
+                              }}
+                              className="mt-4 w-full rounded-xl bg-[#0c2d48] py-2 text-xs font-bold text-white hover:bg-[#143d5e]"
+                            >
+                              {joined ? "أنت عضو • عرض المجتمع" : "استعراض المجتمع والانضمام"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {/* 2. المجتمعات (communities) */}
+              {view === "communities" && (
+                <div className="grid gap-8 lg:grid-cols-3">
+                  <div className="space-y-3">
+                    <h1 className="text-2xl font-extrabold text-[#0c2d48]">المجتمعات التخصصية</h1>
+                    <p className="text-xs text-slate-600">
+                      اختر مجتمعاً لتشوف طبيعة العمل داخله، الأعضاء، والانضمام إليه.
+                    </p>
+                    <div className="space-y-2 pt-2">
+                      {COMMUNITIES.map((c) => {
+                        const selected = c.slug === selectedCommunitySlug;
+                        const joined = student.loggedIn && joinedSlugs.includes(c.slug);
+                        return (
+                          <button
+                            key={c.slug}
+                            type="button"
+                            onClick={() => setSelectedCommunitySlug(c.slug)}
+                            className={`flex w-full items-center justify-between rounded-2xl border p-3.5 text-right text-xs font-bold transition ${
+                              selected
+                                ? "border-[#0c2d48] bg-[#0c2d48] text-amber-50"
+                                : "border-amber-900/10 bg-[#fffdf9] text-slate-800 hover:bg-amber-50"
+                            }`}
+                          >
+                            <span>{c.name}</span>
+                            <span className={selected ? "text-amber-300" : "text-[#0e6b6e]"}>
+                              {joined ? "منضم ✓" : "فتح"}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-2 rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6 md:p-8 space-y-6">
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+                      <div>
+                        <span className="rounded-lg bg-amber-100 px-3 py-1 text-xs font-extrabold text-[#8a5a0c]">
+                          {activeCommunity.focus}
+                        </span>
+                        <h2 className="mt-2 text-2xl font-extrabold text-[#0c2d48]">
+                          {activeCommunity.name}
+                        </h2>
+                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                          {activeCommunity.whatInside}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleCommunity(activeCommunity.slug)}
+                        className={`rounded-xl px-5 py-2.5 text-xs font-extrabold transition ${
+                          student.loggedIn && joinedSlugs.includes(activeCommunity.slug)
+                            ? "border border-[#0e6b6e] bg-[#0e6b6e]/10 text-[#08484a]"
+                            : "bg-[#0e6b6e] text-white hover:bg-[#0b5658]"
+                        }`}
+                      >
+                        {student.loggedIn && joinedSlugs.includes(activeCommunity.slug)
+                          ? "منضم لهذا المجتمع ✓ (إلغاء)"
+                          : "انضم إلى المجتمع"}
+                      </button>
+                    </div>
+
+                    <div>
+                      <h3 className="text-base font-extrabold text-[#0c2d48]">
+                        الطلاب المسجلون في المنصة ({matchedTalents.length})
+                      </h3>
+                      {matchedTalents.length === 0 ? (
+                        <p className="mt-2 rounded-2xl bg-[#faf7f2] p-4 text-xs text-slate-600">
+                          لا توجد ملفات طلابية إضافية مسجلة بعد؛ كن أول من ينشئ ملفه ويشارك مهاراته.
+                        </p>
+                      ) : (
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                          {matchedTalents.map((t) => (
+                            <div
+                              key={t.id}
+                              className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4"
+                            >
+                              <div className="text-sm font-extrabold text-slate-900">
+                                {t.display_name}
+                              </div>
+                              <div className="text-[11px] font-semibold text-[#0e6b6e]">
+                                {t.school_stage} • {t.governorate}
+                              </div>
+                              {t.bio && <p className="mt-1.5 text-xs text-slate-600">{t.bio}</p>}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 3. رحلة التسجيل وتحديد المهارات (خطوتان) */}
+              {view === "onboarding" && (
+                <div className="mx-auto max-w-2xl rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6 md:p-8">
+                  <div className="mb-6 flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div>
+                      <span className="text-xs font-bold text-[#0e6b6e]">
+                        الخطوة {onboardingStep} من 2
+                      </span>
+                      <h1 className="text-xl font-extrabold text-[#0c2d48]">
+                        {onboardingStep === 1
+                          ? "إنشاء حساب الطالب أو تسجيل الدخول"
+                          : "تحديد مهاراتك واهتماماتك"}
+                      </h1>
+                    </div>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setOnboardingStep(1)}
+                        className={`h-2.5 w-8 rounded-full ${
+                          onboardingStep === 1 ? "bg-[#0e6b6e]" : "bg-slate-200"
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setOnboardingStep(2)}
+                        className={`h-2.5 w-8 rounded-full ${
+                          onboardingStep === 2 ? "bg-[#0e6b6e]" : "bg-slate-200"
+                        }`}
+                      />
+                    </div>
+                  </div>
+
+                  {onboardingStep === 1 ? (
+                    <form onSubmit={handleAuthSubmit} className="space-y-4">
+                      <div className="flex gap-2 rounded-2xl bg-slate-100 p-1">
+                        <button
+                          type="button"
+                          onClick={() => setAuthTab("register")}
+                          className={`flex-1 rounded-xl py-2 text-xs font-bold ${
+                            authTab === "register"
+                              ? "bg-white text-[#0c2d48] shadow-2xs"
+                              : "text-slate-600"
+                          }`}
+                        >
+                          حساب طالب جديد
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAuthTab("login")}
+                          className={`flex-1 rounded-xl py-2 text-xs font-bold ${
+                            authTab === "login"
+                              ? "bg-white text-[#0c2d48] shadow-2xs"
+                              : "text-slate-600"
+                          }`}
+                        >
+                          تسجيل الدخول
+                        </button>
+                      </div>
+
+                      {authTab === "register" && (
+                        <>
+                          <div>
+                            <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                              الاسم الكامل للطالب
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={authForm.displayName}
+                              onChange={(e) =>
+                                setAuthForm({ ...authForm, displayName: e.target.value })
+                              }
+                              placeholder="اكتب اسمك الكامل"
+                              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                            />
+                          </div>
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <div>
+                              <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                                المرحلة الدراسية
+                              </label>
+                              <select
+                                value={authForm.schoolStage}
+                                onChange={(e) =>
+                                  setAuthForm({ ...authForm, schoolStage: e.target.value })
+                                }
+                                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                              >
+                                <option value="الإعدادي">المرحلة الإعدادية</option>
+                                <option value="الثانوي">المرحلة الثانوية</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                                المحافظة
+                              </label>
+                              <select
+                                value={authForm.governorate}
+                                onChange={(e) =>
+                                  setAuthForm({ ...authForm, governororate: e.target.value })
+                                }
+                                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                              >
+                                {GOVERNORATES.map((g) => (
+                                  <option key={g} value={g}>
+                                    {g}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                          <div>
+                            <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                              نبذة مختصرة عنك وعن طموحك
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={authForm.bio}
+                              onChange={(e) => setAuthForm({ ...authForm, bio: e.target.value })}
+                              placeholder="نبذة تظهر داخل الداش بورد في بروفايلك..."
+                              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                          البريد الإلكتروني
+                        </label>
+                        <input
+                          type="email"
+                          required
+                          value={authForm.email}
+                          onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                          placeholder="student@example.com"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-1.5 block text-xs font-bold text-slate-700">
+                          كلمة المرور
+                        </label>
+                        <input
+                          type="password"
+                          required
+                          value={authForm.password}
+                          onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                          placeholder="••••••••"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap gap-3 pt-2">
+                        <button
+                          type="submit"
+                          className="flex-1 rounded-xl bg-[#0c2d48] py-3 text-sm font-extrabold text-amber-50 hover:bg-[#143d5e]"
+                        >
+                          {authTab === "login"
+                            ? "دخول واسترجاع حسابي ←"
+                            : "حفظ والانتقال لتحديد المهارات ←"}
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="space-y-6">
+                      <div>
+                        <h2 className="text-sm font-extrabold text-[#0c2d48]">
+                          اختر المهارات والمواهب التي تمتلكها حالياً:
+                        </h2>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {SKILL_OPTIONS.map((sk) => {
+                            const active = student.skills.includes(sk);
+                            return (
+                              <button
+                                key={sk}
+                                type="button"
+                                onClick={() => toggleSkill(sk)}
+                                className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+                                  active
+                                    ? "bg-[#0e6b6e] text-white"
+                                    : "border border-slate-200 bg-[#faf7f2] text-slate-700 hover:bg-amber-50"
+                                }`}
+                              >
+                                {active ? `✓ ${sk}` : sk}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div>
+                        <h2 className="text-sm font-extrabold text-[#0c2d48]">
+                          اختر المجتمعات والفرق التي تود المشاركة فيها:
+                        </h2>
+                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                          {COMMUNITIES.map((c) => {
+                            const active = student.interests.includes(c.name);
+                            return (
+                              <button
+                                key={c.slug}
+                                type="button"
+                                onClick={() => toggleInterest(c.name)}
+                                className={`rounded-xl border p-3 text-right text-xs font-bold transition ${
+                                  active
+                                    ? "border-[#0e6b6e] bg-[#0e6b6e]/10 text-[#08484a]"
+                                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                                }`}
+                              >
+                                {c.name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex justify-between gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setOnboardingStep(1)}
+                          className="rounded-xl border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-700"
+                        >
+                          ← السابق
+                        </button>
+                        <button
+                          type="button"
+                          onClick={finishOnboarding}
+                          className="rounded-xl bg-[#0e6b6e] px-6 py-2.5 text-sm font-extrabold text-white hover:bg-[#0b5658]"
+                        >
+                          عرض بروفايلي والداش بورد
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* 4. بروفايل الطالب (profile) وبداخله الداش بورد الخاصة به */}
+              {view === "profile" && (
+                <div className="space-y-8">
+                  <section className="rounded-3xl border border-amber-900/15 bg-[#fffdf9] p-6 md:p-8 shadow-2xs">
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-6">
+                      <div className="space-y-1.5">
+                        <span className="inline-block rounded-lg bg-amber-100 px-3 py-1 text-xs font-extrabold text-[#8a5a0c]">
+                          بروفايل الطالب • {student.schoolStage} • محافظة {student.governorate}
+                        </span>
+                        <h1 className="text-2xl font-extrabold text-[#0c2d48]">
+                          {student.loggedIn && student.displayName
+                            ? student.displayName
+                            : "ملف الطالب (لم يتم تسجيل الدخول بعد)"}
+                        </h1>
+                        <p className="max-w-2xl text-sm text-slate-600">
+                          {student.bio ||
+                            "لم تُضف نبذة بعد؛ يمكنك إضافتها أو تعديل مهاراتك من زر التعديل."}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOnboardingStep(student.loggedIn ? 2 : 1);
+                          setView("onboarding");
+                        }}
+                        className="rounded-xl bg-[#0c2d48] px-4 py-2.5 text-xs font-bold text-amber-50 hover:bg-[#143d5e]"
+                      >
+                        {student.loggedIn
+                          ? "تعديل المهارات والبيانات"
+                          : "تسجيل الدخول / إنشاء حساب"}
+                      </button>
+                    </div>
+
+                    {/* الداش بورد المدمجة داخل بروفايل الطالب */}
+                    <div className="mt-6">
+                      <div className="mb-4 flex items-center justify-between">
+                        <h2 className="text-base font-extrabold text-[#0c2d48]">
+                          داش بورد الطالب داخل الملف الشخصي
+                        </h2>
+                        <span className="text-xs font-semibold text-slate-500">
+                          ملخص بياناتك الحالية
+                        </span>
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-3">
+                        <div className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4">
+                          <div className="text-xs font-bold text-slate-500">
+                            المهارات والمواهب المحددة
+                          </div>
+                          <div className="mt-1 text-2xl font-extrabold text-[#0c2d48]">
+                            {student.loggedIn ? student.skills.length : 0}
+                          </div>
+                        </div>
+                        <div className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4">
+                          <div className="text-xs font-bold text-slate-500">
+                            المجتمعات المنضم إليها
+                          </div>
+                          <div className="mt-1 text-2xl font-extrabold text-[#0e6b6e]">
+                            {student.loggedIn ? joinedSlugs.length : 0}
+                          </div>
+                        </div>
+                        <div className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4">
+                          <div className="text-xs font-bold text-slate-500">
+                            إنجازات البورتفوليو
+                          </div>
+                          <div className="mt-1 text-2xl font-extrabold text-[#9e6911]">
+                            {portfolio.length}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4">
+                        <div className="text-xs font-bold text-slate-700">
+                          المهارات الظاهرة في الداش بورد:
+                        </div>
+                        {student.loggedIn && student.skills.length ? (
+                          <div className="mt-2.5 flex flex-wrap gap-2">
+                            {student.skills.map((sk) => (
+                              <span
+                                key={sk}
+                                className="rounded-xl bg-[#0e6b6e]/10 px-3 py-1 text-xs font-bold text-[#08484a]"
+                              >
+                                {sk}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="mt-1.5 text-xs text-slate-500">
+                            لا توجد مهارات محددة لحسابك حالياً.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {/* 5. الفرص والفرق (opportunities) */}
+              {view === "opportunities" && (
+                <div className="grid gap-8 lg:grid-cols-3">
+                  <div className="space-y-4 lg:col-span-2">
+                    <h1 className="text-2xl font-extrabold text-[#0c2d48]">
+                      المسابقات، الهاكاثونات، وفرص المشاريع والفرق
+                    </h1>
+                    {opportunities.map((opp) => (
+                      <div
+                        key={opp.id}
+                        className="rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-[#0e6b6e]">
+                            {opp.type} • {opp.partner}
+                          </span>
+                          <span className="rounded-full bg-amber-100 px-3 py-0.5 text-xs font-bold text-[#8a5a0c]">
+                            الحالة: {opp.status}
+                          </span>
+                        </div>
+                        <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+                          {opp.title}
+                        </h2>
+                        <p className="mt-2 text-sm text-slate-600">{opp.summary}</p>
+                        {opp.neededSkills && opp.neededSkills.length > 0 && (
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {opp.neededSkills.map((ns) => (
+                              <span
+                                key={ns}
+                                className="rounded-lg border border-slate-200 bg-[#faf7f2] px-2.5 py-0.5 text-[11px] font-semibold text-slate-700"
+                              >
+                                {ns}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <p className="mt-2.5 text-xs font-semibold text-[#0e6b6e]">
+                          المخرج والقيمة: {opp.outcome}
+                        </p>
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                          <span className="text-xs text-slate-500">
+                            أعضاء الفريق:{" "}
+                            {opp.members.length ? opp.members.join("، ") : "لم ينضم أعضاء بعد"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleJoinOpportunity(opp.id)}
+                            className="rounded-xl bg-[#0c2d48] px-4 py-2 text-xs font-bold text-white hover:bg-[#143d5e]"
+                          >
+                            انضمام إلى الفريق
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="h-fit rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6">
+                    <h2 className="text-lg font-extrabold text-[#0c2d48]">
+                      إضافة مشروع أو فرصة فريق
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-500">
+                      يتم حفظها في Supabase بحالة مراجعة لاعتمادها من الإدارة
+                    </p>
+                    <form onSubmit={handleAddOpportunity} className="mt-4 space-y-3">
+                      <input
+                        type="text"
+                        required
+                        value={newOpp.title}
+                        onChange={(e) => setNewOpp({ ...newOpp, title: e.target.value })}
+                        placeholder="عنوان المشروع أو المسابقة أو الفرصة"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                      />
+                      <select
+                        value={newOpp.type}
+                        onChange={(e) => setNewOpp({ ...newOpp, type: e.target.value })}
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                      >
+                        <option value="مسابقة / هاكاثون">مسابقة / هاكاثون</option>
+                        <option value="مشروع طلابي">مشروع طلابي</option>
+                        <option value="فرصة تعاون وعمل لجهة">فرصة تعاون وعمل لجهة</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={newOpp.partner}
+                        onChange={(e) => setNewOpp({ ...newOpp, partner: e.target.value })}
+                        placeholder="الجهة أو طبيعة الفريق"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                      />
+                      <textarea
+                        rows={3}
+                        required
+                        value={newOpp.summary}
+                        onChange={(e) => setNewOpp({ ...newOpp, summary: e.target.value })}
+                        placeholder="اشرح الفكرة أو الفرصة والمهارات المطلوبة في الفريق..."
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                      />
+                      <button
+                        type="submit"
+                        className="w-full rounded-xl bg-[#0e6b6e] py-2.5 text-sm font-extrabold text-white hover:bg-[#0b5658]"
+                      >
+                        حفظ وإرسال للمراجعة
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              )}
+
+              {/* 6. مساحة العمل (workspace) */}
+              {view === "workspace" && (
+                <div className="mx-auto max-w-3xl rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6 md:p-8">
+                  <h1 className="text-2xl font-extrabold text-[#0c2d48]">
+                    مساحة عمل الفريق وتنفيذ المهام
+                  </h1>
+                  <p className="mt-1 text-sm text-slate-600">
+                    نظّم خطوات تنفيذ مشروعك أو استعدادك للمسابقة مع فريقك خطوة بخطوة.
+                  </p>
+                  <form onSubmit={handleAddTask} className="mt-5 flex gap-2">
+                    <input
+                      type="text"
+                      value={newTaskTitle}
+                      onChange={(e) => setNewTaskTitle(e.target.value)}
+                      placeholder="أضف مهمة جديدة للفريق..."
+                      className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-[#0c2d48] px-5 py-2 text-xs font-extrabold text-white"
+                    >
+                      إضافة مهمة
+                    </button>
+                  </form>
+                  <div className="mt-5 space-y-2.5">
+                    {tasks.length === 0 ? (
+                      <p className="rounded-2xl border border-slate-200/80 bg-[#faf7f2] p-4 text-xs text-slate-500">
+                        لا توجد مهام مضافة بعد؛ أضف أول مهمة لفريقك.
+                      </p>
+                    ) : (
+                      tasks.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => handleToggleTask(t.id)}
+                          className="flex w-full items-center justify-between rounded-2xl border border-slate-200/80 bg-[#faf7f2] px-4 py-3 text-right text-sm"
+                        >
+                          <span
+                            className={
+                              t.done
+                                ? "line-through text-slate-400"
+                                : "font-semibold text-slate-800"
+                            }
+                          >
+                            {t.title}
+                          </span>
+                          <span className="text-xs font-bold text-[#0e6b6e]">
+                            {t.done ? "مكتملة ✓" : "قيد التنفيذ"}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* 7. البورتفوليو (portfolio) */}
+              {view === "portfolio" && (
+                <div className="grid gap-8 lg:grid-cols-3">
+                  <div className="space-y-4 lg:col-span-2">
+                    <h1 className="text-2xl font-extrabold text-[#0c2d48]">
+                      بورتفوليو الإنجازات والمشاريع
+                    </h1>
+                    {portfolio.length === 0 ? (
+                      <div className="rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6 text-sm text-slate-600">
+                        لا توجد إنجازات مسجلة في البورتفوليو بعد؛ أضف أول مشروع أو مشاركة من النموذج الجانبي.
+                      </div>
+                    ) : (
+                      portfolio.map((item) => (
+                        <div
+                          key={item.id}
+                          className="rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6"
+                        >
+                          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-[#8a5a0c]">
+                            {item.category}
+                          </span>
+                          <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+                            {item.title}
+                          </h2>
+                          <p className="mt-1.5 text-sm text-slate-600">{item.detail}</p>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  <div className="h-fit rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6">
+                    <h2 className="text-lg font-extrabold text-[#0c2d48]">إضافة إنجاز للبورتفوليو</h2>
+                    <form onSubmit={handleAddPortfolio} className="mt-4 space-y-3">
+                      <input
+                        type="text"
+                        required
+                        value={newPortfolioItem.title}
+                        onChange={(e) =>
+                          setNewPortfolioItem({ ...newPortfolioItem, title: e.target.value })
+                        }
+                        placeholder="عنوان المشروع أو المسابقة أو الفرصة"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                      />
+                      <select
+                        value={newPortfolioItem.category}
+                        onChange={(e) =>
+                          setNewPortfolioItem({ ...newPortfolioItem, category: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                      >
+                        <option value="مسابقة / هاكاثون">مسابقة / هاكاثون</option>
+                        <option value="مشروع فريق">مشروع فريق</option>
+                        <option value="مخرج عملي / فرصة لجهة">مخرج عملي / فرصة لجهة</option>
+                      </select>
+                      <textarea
+                        rows={3}
+                        value={newPortfolioItem.detail}
+                        onChange={(e) =>
+                          setNewPortfolioItem({ ...newPortfolioItem, detail: e.target.value })
+                        }
+                        placeholder="دورك في التنفيذ والنتيجة أو المخرج..."
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"
+                      />
+                      <button
+                        type="submit"
+                        className="w-full rounded-xl bg-[#0c2d48] py-2.5 text-sm font-extrabold text-white hover:bg-[#143d5e]"
+                      >
+                        إضافة إلى البورتفوليو
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              )}
+
+              {/* 8. الإدارة (admin) مع رمز تجريبي ظاهر للجنة التقييم */}
+              {view === "admin" && (
+                <div className="space-y-4">
+                  <div className="rounded-3xl border border-amber-900/10 bg-[#fffdf9] p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h1 className="text-2xl font-extrabold text-[#0c2d48]">
+                          إدارة المنصة ومراجعة المشاريع
+                        </h1>
+                        <p className="mt-1 text-sm text-slate-600">
+                          مراجعة المشاريع والفرص المضافة واعتمادها أو رفضها وتحديث حالتها في قاعدة البيانات.
+                        </p>
+                      </div>
+                      <div className="rounded-2xl border border-amber-300/80 bg-amber-50 px-3.5 py-2 text-xs font-bold text-[#8a5a0c]">
+                        رمز تجريبي للجنة التقييم:{" "}
+                        <span className="font-mono select-all">{ADMIN_PASSCODE}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {!adminUnlocked ? (
+                    <form
+                      onSubmit={handleUnlockAdmin}
+                      className="mx-auto max-w-md rounded-3xl border border-amber-900/15 bg-[#fffdf9] p-6 space-y-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-base font-extrabold text-[#0c2d48]">دخول الإدارة</h2>
+                        <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-[#8a5a0c]">
+                          رمز تجريبي: {ADMIN_PASSCODE}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600">
+                        أدخل رمز الإدارة لفتح مراجعة واعتماد المشاريع والفرص.
+                      </p>
+                      <input
+                        type="password"
+                        value={adminPassInput}
+                        onChange={(e) => setAdminPassInput(e.target.value)}
+                        placeholder="أدخل رمز الإدارة"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm"
+                      />
+                      <button
+                        type="submit"
+                        className="w-full rounded-xl bg-[#0c2d48] py-2.5 text-xs font-extrabold text-white hover:bg-[#143d5e]"
+                      >
+                        فتح لوحة الإدارة
+                      </button>
+                    </form>
+                  ) : (
+                    opportunities.map((opp) => (
+                      <div
+                        key={opp.id}
+                        className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-amber-900/10 bg-[#fffdf9] p-5"
+                      >
+                        <div>
+                          <h2 className="font-extrabold text-slate-900">{opp.title}</h2>
+                          <span className="text-xs font-semibold text-slate-500">
+                            الحالة الحالية: {opp.status}
+                          </span>
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleAdminStatus(opp.id, "approved")}
+                            className="rounded-xl bg-[#0e6b6e] px-4 py-2 text-xs font-bold text-white hover:bg-[#0b5658]"
+                          >
+                            اعتماد
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAdminStatus(opp.id, "rejected")}
+                            className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-950"
+                          >
+                            رفض
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </main>
+
+            <footer className="border-t border-amber-900/10 bg-[#fffdf9] py-6 text-center text-xs text-slate-600">
+              NileTalents — مجتمعات المواهب والفرق والمشاريع والفرص والبورتفوليو لطلاب المدارس
+            </footer>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<NileTalentsApp />);
+    </script>
+  </body>
+</html>
